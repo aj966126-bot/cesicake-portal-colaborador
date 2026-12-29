@@ -13,6 +13,7 @@ const shortcuts = [
   { title: "Comunicados", detail: "Avisos e información interna", icon: "◉", href: "/comunicados" },
   { title: "Documentos institucionales", detail: "Políticas, procedimientos y recursos", icon: "▤", href: "/documentos" },
   { title: "Reconocimientos", detail: "Logros y aportes del personal", icon: "★", href: "/reconocimientos" },
+  { title: "Actividades", detail: "Agenda y eventos internos", icon: "▣", href: "/actividades" },
   { title: "Carnets digitales", detail: "Disponibles desde cada expediente", icon: "▣", href: "/gestion-personal" }
 ];
 
@@ -34,6 +35,7 @@ export default function HomePage() {
             <a className="nav-link" href="/comunicados"><span className="nav-icon">◉</span>Comunicados</a>
             <a className="nav-link" href="/documentos"><span className="nav-icon">▤</span>Documentos</a>
             <a className="nav-link" href="/reconocimientos"><span className="nav-icon">★</span>Reconocimientos</a>
+            <a className="nav-link" href="/actividades"><span className="nav-icon">▣</span>Actividades</a>
           </div>
         </nav>
         <div className="sidebar-bottom"><strong>Un equipo, un mismo propósito.</strong><span>Un espacio para conectar, crecer y mantenernos informados.</span></div>
