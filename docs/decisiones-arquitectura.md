@@ -23,6 +23,10 @@ Esta decisión no autoriza cambios sobre producción. La conexión, las tablas y
 - Las decisiones de acceso no dependerán de metadatos editables por el propio usuario.
 - La clave service role, si llegara a ser necesaria para una operación administrativa controlada, permanecerá exclusivamente en el servidor.
 
+## Roles y permisos
+
+La matriz inicial se documenta en [`matriz-permisos.md`](./matriz-permisos.md). Se separan los roles Gerencia, Administración, Supervisor y Colaborador. Los permisos de salarios, documentos contractuales, evaluaciones y auditoría son concesiones independientes y no se heredan automáticamente del rol Administración. La matriz es una propuesta técnica inicial; las políticas RLS deberán implementar el mismo alcance en base de datos.
+
 ## Expediente de personal
 
 El registro administrativo será independiente del acceso al portal. Un empleado podrá existir en Gestión de Personal sin tener todavía una cuenta habilitada para el portal.
@@ -41,12 +45,13 @@ Los salarios, documentos contractuales y evaluaciones tendrán permisos diferenc
 
 ## Orden de implementación
 
-1. Completar la interfaz y los tipos de datos del portal.
+1. Completar la interfaz, tipos de datos y matriz de permisos del portal.
 2. Revisar el esquema real de `profiles` y las funciones de autorización existentes, en modo de solo lectura.
-3. Preparar las migraciones y políticas RLS para las tablas `portal_`.
-4. Revisar y probar las migraciones en un entorno seguro antes de producción.
-5. Implementar el acceso por número de empleado y contraseña.
-6. Activar el registro y la administración de expedientes.
+3. Diseñar las tablas `portal_`, funciones de autorización y políticas RLS según la matriz de permisos.
+4. Preparar las migraciones en el repositorio y revisar pruebas negativas/positivas por rol.
+5. Probar las migraciones y RLS en un entorno seguro autorizado antes de producción.
+6. Implementar el acceso por número de empleado y contraseña con validación de vínculo y estado laboral.
+7. Activar el registro y la administración de expedientes persistentes.
 
 ## Límites actuales
 
