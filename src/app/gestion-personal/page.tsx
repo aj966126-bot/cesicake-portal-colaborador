@@ -1,13 +1,73 @@
+"use client";
+
 import Link from "next/link";
+import { FormEvent, useMemo, useState } from "react";
+
+type EmployeeDraft = {
+  id: number;
+  code: string;
+  firstName: string;
+  lastName: string;
+  department: string;
+  position: string;
+  supervisor: string;
+  hireDate: string;
+  employmentType: string;
+  status: string;
+};
+
+const emptyForm = {
+  firstName: "",
+  lastName: "",
+  department: "",
+  position: "",
+  supervisor: "",
+  hireDate: "",
+  employmentType: "indefinido",
+  status: "Activo"
+};
 
 const sections = [
-  { title: "Empleados", detail: "Expedientes y datos laborales", icon: "♙", count: "—" },
-  { title: "Departamentos", detail: "Áreas de trabajo", icon: "▦", count: "—" },
-  { title: "Puestos", detail: "Cargos y responsabilidades", icon: "▤", count: "—" },
-  { title: "Organigrama", detail: "Relaciones de supervisión", icon: "⌘", count: "—" }
+  { title: "Empleados", detail: "Expedientes y datos laborales", icon: "♙" },
+  { title: "Departamentos", detail: "Áreas de trabajo", icon: "▦" },
+  { title: "Puestos", detail: "Cargos y responsabilidades", icon: "▤" },
+  { title: "Organigrama", detail: "Relaciones de supervisión", icon: "⌘" }
 ];
 
 export default function GestionPersonalPage() {
+  const [showForm, setShowForm] = useState(false);
+  const [query, setQuery] = useState("");
+  const [drafts, setDrafts] = useState<EmployeeDraft[]>([]);
+  const [form, setForm] = useState(emptyForm);
+  const [notice, setNotice] = useState("");
+
+  const filteredDrafts = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase();
+    if (!term) return drafts;
+    return drafts.filter((employee) =>
+      [employee.code, employee.firstName, employee.lastName, employee.department, employee.position]
+        .join(" ").toLocaleLowerCase().includes(term)
+    );
+  }, [drafts, query]);
+
+  function updateField(field: keyof typeof emptyForm, value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  function addDraft(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const nextId = drafts.length + 1;
+    const employee: EmployeeDraft = {
+      id: Date.now(),
+      code: `BORRADOR-${String(nextId).padStart(3, "0")}`,
+      ...form
+    };
+    setDrafts((current) => [employee, ...current]);
+    setForm(emptyForm);
+    setShowForm(false);
+    setNotice("Registro agregado únicamente a esta vista de prueba. Todavía no se ha guardado en una base de datos.");
+  }
+
   return (
     <main className="management-page">
       <header className="management-header">
@@ -17,14 +77,14 @@ export default function GestionPersonalPage() {
           <h1 className="page-title">Gestión de Personal</h1>
           <p className="page-description">Administra los expedientes, la estructura y los accesos del equipo Cesi Cake.</p>
         </div>
-        <span className="date-pill">Módulo inicial</span>
+        <span className="date-pill">Construcción inicial</span>
       </header>
 
       <section className="management-stats">
-        {sections.map((section) => (
+        {sections.map((section, index) => (
           <article className="management-card" key={section.title}>
             <div className="stat-top"><span>{section.title}</span><div className="stat-icon">{section.icon}</div></div>
-            <div className="stat-number">{section.count}</div>
+            <div className="stat-number">{index === 0 ? drafts.length : "—"}</div>
             <div className="stat-note">{section.detail}</div>
           </article>
         ))}
@@ -34,15 +94,68 @@ export default function GestionPersonalPage() {
         <div className="panel-heading">
           <div>
             <h2>Directorio de empleados</h2>
-            <p className="panel-description">Listado central de los expedientes laborales registrados.</p>
+            <p className="panel-description">Expedientes administrativos y su futura vinculación con el acceso al portal.</p>
           </div>
-          <button className="primary-button" type="button" disabled>+ Registrar empleado</button>
+          <button className="primary-button" type="button" onClick={() => { setShowForm((value) => !value); setNotice(""); }}>
+            {showForm ? "Cerrar formulario" : "+ Registrar empleado"}
+          </button>
+        </div>
+
+        {notice && <div className="draft-notice" role="status">{notice}</div>}
+
+        {showForm && (
+          <form className="employee-form" onSubmit={addDraft}>
+            <div className="form-intro">
+              <div>
+                <h3>Nuevo expediente</h3>
+                <p>Completa los datos administrativos básicos. Los campos marcados con * son obligatorios.</p>
+              </div>
+              <span className="draft-label">Modo demostración</span>
+            </div>
+            <div className="form-grid">
+              <label>Nombre(s) *<input required value={form.firstName} onChange={(event) => updateField("firstName", event.target.value)} placeholder="Nombre del empleado" /></label>
+              <label>Apellidos *<input required value={form.lastName} onChange={(event) => updateField("lastName", event.target.value)} placeholder="Apellidos" /></label>
+              <label>Departamento<input value={form.department} onChange={(event) => updateField("department", event.target.value)} placeholder="Ej. Administración" /></label>
+              <label>Puesto<input value={form.position} onChange={(event) => updateField("position", event.target.value)} placeholder="Puesto de trabajo" /></label>
+              <label>Supervisor<input value={form.supervisor} onChange={(event) => updateField("supervisor", event.target.value)} placeholder="Nombre del supervisor (opcional)" /></label>
+              <label>Fecha de ingreso *<input required type="date" value={form.hireDate} onChange={(event) => updateField("hireDate", event.target.value)} /></label>
+              <label>Tipo de vinculación
+                <select value={form.employmentType} onChange={(event) => updateField("employmentType", event.target.value)}>
+                  <option value="indefinido">Indefinido</option>
+                  <option value="fijo">Plazo fijo</option>
+                  <option value="temporal">Temporal</option>
+                  <option value="pasantia">Pasantía</option>
+                  <option value="otro">Otro</option>
+                </select>
+              </label>
+              <label>Estado laboral
+                <select value={form.status} onChange={(event) => updateField("status", event.target.value)}>
+                  <option>Activo</option>
+                  <option>Licencia</option>
+                  <option>Suspendido</option>
+                  <option>Terminado</option>
+                </select>
+              </label>
+            </div>
+            <div className="form-actions">
+              <button className="secondary-button" type="button" onClick={() => { setShowForm(false); setForm(emptyForm); }}>Cancelar</button>
+              <button className="primary-button" type="submit">Agregar a vista de prueba</button>
+            </div>
+          </form>
+        )}
+
+        <div className="directory-toolbar">
+          <div>
+            <strong>{drafts.length} {drafts.length === 1 ? "registro de prueba" : "registros de prueba"}</strong>
+            <span>Los registros de esta sesión no son permanentes.</span>
+          </div>
+          <input aria-label="Buscar empleados" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nombre, código o puesto..." />
         </div>
         <div className="table-wrap">
           <table className="employee-table">
             <thead>
               <tr>
-                <th>Código</th>
+                <th>Código provisional</th>
                 <th>Empleado</th>
                 <th>Departamento</th>
                 <th>Puesto</th>
@@ -51,18 +164,29 @@ export default function GestionPersonalPage() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td colSpan={6} className="table-empty">
-                  <span className="empty-icon">♙</span>
-                  <strong>Aún no hay expedientes en este portal</strong>
-                  <span>Los empleados se incorporarán desde este módulo y se vincularán con sus perfiles de acceso existentes.</span>
-                </td>
-              </tr>
+              {filteredDrafts.length > 0 ? filteredDrafts.map((employee) => (
+                <tr key={employee.id}>
+                  <td><span className="provisional-code">{employee.code}</span></td>
+                  <td><strong>{employee.firstName} {employee.lastName}</strong></td>
+                  <td>{employee.department || "—"}</td>
+                  <td>{employee.position || "—"}</td>
+                  <td>{employee.supervisor || "—"}</td>
+                  <td><span className="status-pill">{employee.status}</span></td>
+                </tr>
+              )) : (
+                <tr>
+                  <td colSpan={6} className="table-empty">
+                    <span className="empty-icon">♙</span>
+                    <strong>{drafts.length ? "No hay coincidencias" : "Aún no hay expedientes en esta vista"}</strong>
+                    <span>{drafts.length ? "Prueba con otro nombre, código o puesto." : "Puedes probar el formulario; los registros serán temporales y no se guardarán en el sistema."}</span>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </section>
-      <p className="management-footnote">Los datos laborales y los permisos de acceso se administrarán de forma independiente a las ventas, caja e inventario de Cesi Cake Gestión.</p>
+      <p className="management-footnote">Los datos laborales y los permisos de acceso se administrarán de forma independiente a las ventas, caja e inventario de Cesi Cake Gestión. Los códigos definitivos y el guardado persistente se implementarán al conectar la base de datos.</p>
     </main>
   );
 }
