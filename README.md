@@ -18,10 +18,12 @@ Portal institucional independiente para la gestión del personal de Cesi Cake.
 - Departamentos, puestos y organigrama
 - Perfiles y carnets digitales
 - Capacitaciones y comunicados internos
-- Catálogo de documentos institucionales (referencias locales; sin carga de archivos ni permisos reales)\n- Reconocimientos del personal (registros locales de demostración)
+- Catálogo de documentos institucionales (referencias locales; sin carga de archivos ni permisos reales)
+- Reconocimientos del personal (registros locales de demostración)
+- Agenda de actividades internas (registros locales de demostración)
 
 ## Seguridad y ambientes
 El portal es independiente de Cesi Cake Gestión. La autenticación se vinculará a los perfiles existentes; no se duplicarán usuarios. El desarrollo y las pruebas deben realizarse en un entorno separado. No ejecutar migraciones ni cambios sobre producción sin autorización expresa.
 
 ## Estado
-Base inicial de interfaz creada. La conexión de autenticación y los módulos de datos se incorporarán en las siguientes etapas.
+La interfaz y los flujos de demostración se están construyendo por etapas. La conexión de autenticación y el almacenamiento compartido se incorporarán después de definir y autorizar el entorno correspondiente.
