@@ -111,10 +111,10 @@ No se otorgan automáticamente a Administración ni a Gerencia.
 - Restricción única por solicitud y número de paso. Las decisiones emitidas son inmutables; una corrección requiere evento posterior.
 
 Reglas de negocio:
-1. Dirección conserva autoridad final para todos los asuntos sujetos a aprobación.
-2. Gerencia puede resolver directamente solo los asuntos expresamente delegados y dentro de su alcance; si la regla exige aprobación final de Dirección, la solicitud continúa al siguiente paso.
+1. Dirección conserva la autoridad institucional superior: puede aprobar cualquier asunto y conceder, limitar o revocar delegaciones.
+2. Una delegación puede permitir que Gerencia cierre una decisión operativa dentro del tipo y alcance concedidos. Cuando la regla exija validación expresa de Dirección, la aprobación de Gerencia será un paso previo y la solicitud continuará a Dirección.
 3. Ninguna persona aprueba su propia solicitud.
-4. Las personas autorizadas de Dirección pueden resolver el paso final; no se fija un orden interno entre Cesilia, Juanisel y Celianny en este diseño.
+4. Las personas autorizadas de Dirección pueden resolver cualquier paso reservado a Dirección; no se fija un orden interno entre Cesilia, Juanisel y Celianny ni se asume que las tres deban aprobar conjuntamente.
 5. La delegación debe estar vigente al momento de la decisión y cubrir el tipo y alcance de la solicitud.
 6. No se permite que una delegación concedida a Gerencia sea subdelegada.
 7. Rechazo, devolución, cancelación y aprobación registran actor, fecha, comentario y etapa.
@@ -140,7 +140,7 @@ Los tipos de solicitud, topes monetarios, condiciones y procesos concretos queda
 
 ## 5. Funciones de autorización previstas
 
-Funciones pequeñas, con `SECURITY DEFINER` solo cuando sea necesario, `search_path = ''`, nombres de objetos totalmente cualificados y permisos EXECUTE mínimos:
+Preferir funciones `SECURITY INVOKER`. Usar `SECURITY DEFINER` únicamente cuando sea estrictamente necesario (por ejemplo, para evitar recursión RLS o consultar una tabla interna), con propietario controlado, `search_path = ''`, nombres de objetos totalmente cualificados, comprobación interna de `auth.uid()` y EXECUTE revocado a `PUBLIC`/`anon`. Las funciones privilegiadas deben residir en un esquema no expuesto cuando sea posible; nunca crear una función `SECURITY DEFINER` en `public` sin justificar y revisar su superficie de llamada:
 
 - `portal_is_active_user()`: verifica sesión Auth, perfil activo, onboarding y expediente con acceso habilitado.
 - `portal_has_role(role_code)`: comprueba una asignación de rol vigente en tablas del portal.
