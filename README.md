@@ -22,8 +22,16 @@ Portal institucional independiente para la gestión del personal de Cesi Cake.
 - Reconocimientos del personal (registros locales de demostración)
 - Agenda de actividades internas (registros locales de demostración)
 
+## Documentación técnica
+- [Matriz de roles y permisos](docs/matriz-permisos.md)
+- [Decisiones de arquitectura](docs/decisiones-arquitectura.md)
+- [Modelo de autoridad y aprobaciones](docs/modelo-aprobaciones.md)
+- [Propuesta de esquema de datos, autorización y RLS](docs/esquema-datos-autorizacion.md)
+
 ## Seguridad y ambientes
-El portal es independiente de Cesi Cake Gestión. La autenticación se vinculará a los perfiles existentes; no se duplicarán usuarios. Los roles y permisos propuestos están documentados en `docs/matriz-permisos.md`, y las decisiones técnicas en `docs/decisiones-arquitectura.md`. El desarrollo y las pruebas deben realizarse en un entorno separado. No ejecutar migraciones ni cambios sobre producción sin autorización expresa.
+El portal es independiente de Cesi Cake Gestión. La autenticación se vinculará a los perfiles existentes; no se duplicarán usuarios. Los roles y permisos del portal son independientes de los roles existentes en `public.profiles`. La autoridad institucional, la estructura organizacional y las facultades de aprobación son conceptos separados.
+
+El proyecto Supabase contratado por Cesi Cake se reutilizará, pero esta decisión no autoriza cambios en producción. No ejecutar migraciones ni cambios sobre producción sin autorización expresa. El diseño de tablas, funciones, políticas RLS y Storage debe probarse primero en un entorno de desarrollo autorizado.
 
 ## Estado
-La interfaz y los flujos de demostración se están construyendo por etapas. La conexión de autenticación y el almacenamiento compartido se incorporarán después de definir y autorizar el entorno correspondiente.
+La interfaz y los flujos de demostración se están construyendo por etapas. Las pantallas que utilizan localStorage no comparten información entre usuarios y no constituyen registros oficiales. La conexión de autenticación y el almacenamiento persistente compartido se incorporarán después de aprobar el diseño y el entorno correspondiente.
