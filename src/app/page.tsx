@@ -11,6 +11,7 @@ const shortcuts = [
   { title: "Organigrama", detail: "Jerarquía del equipo", icon: "⌘", href: "/organigrama" },
   { title: "Capacitaciones", detail: "Formación del personal", icon: "▤", href: "/capacitaciones" },
   { title: "Comunicados", detail: "Avisos e información interna", icon: "◉", href: "/comunicados" },
+  { title: "Documentos institucionales", detail: "Políticas, procedimientos y recursos", icon: "▤", href: "/documentos" },
   { title: "Carnets digitales", detail: "Disponibles desde cada expediente", icon: "▣", href: "/gestion-personal" }
 ];
 
@@ -34,6 +35,7 @@ export default function HomePage() {
             <a className="nav-link" href="#organizacion"><span className="nav-icon">▦</span>Organización</a>
             <a className="nav-link" href="#capacitaciones"><span className="nav-icon">▤</span>Capacitaciones</a>
             <a className="nav-link" href="/comunicados"><span className="nav-icon">◉</span>Comunicados</a>
+            <a className="nav-link" href="/documentos"><span className="nav-icon">▤</span>Documentos</a>
           </div>
         </nav>
 
