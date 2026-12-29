@@ -50,4 +50,4 @@ Los salarios, documentos contractuales y evaluaciones tendrán permisos diferenc
 
 ## Límites actuales
 
-Hasta que se complete la conexión real, las pantallas del repositorio son interfaz inicial y no almacenan expedientes. No se deben presentar estadísticas, empleados ni acciones de ejemplo como datos reales.
+Hasta que se complete la conexión real, las pantallas operativas utilizan datos de demostración en localStorage del navegador. El directorio y la estructura organizacional, así como la edición del expediente y sus registros de historial, referencias documentales y capacitaciones, no son compartidos entre usuarios ni constituyen expedientes oficiales. La relación de documentos no almacena archivos. No se deben presentar estadísticas, empleados ni acciones de ejemplo como datos reales.
