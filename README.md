@@ -27,6 +27,7 @@ Portal institucional independiente para la gestión del personal de Cesi Cake.
 - [Decisiones de arquitectura](docs/decisiones-arquitectura.md)
 - [Modelo de autoridad y aprobaciones](docs/modelo-aprobaciones.md)
 - [Propuesta de esquema de datos, autorización y RLS](docs/esquema-datos-autorizacion.md)
+- [Matriz de acceso y controles RLS](docs/matriz-acceso-rls.md)
 
 ## Seguridad y ambientes
 El portal es independiente de Cesi Cake Gestión. La autenticación se vinculará a los perfiles existentes; no se duplicarán usuarios. Los roles y permisos del portal son independientes de los roles existentes en `public.profiles`. La autoridad institucional, la estructura organizacional y las facultades de aprobación son conceptos separados.
