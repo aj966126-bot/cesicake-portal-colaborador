@@ -52,12 +52,17 @@ export default function EmployeeRecordPage({ params }: { params: Promise<{ id: s
   const [historyOpen, setHistoryOpen] = useState(false);
   const [documentOpen, setDocumentOpen] = useState(false);
   const [trainingOpen, setTrainingOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState({ firstName: "", lastName: "", department: "", position: "", supervisor: "", hireDate: "", employmentType: "indefinido", status: "Activo" });
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       const drafts: EmployeeDraft[] = stored ? JSON.parse(stored) : [];
-      setEmployee(drafts.find((item) => String(item.id) === id) ?? null);
+      const found = drafts.find((item) => String(item.id) === id) ?? null;
+      setEmployee(found);
+      if (found) setEditForm({ firstName: found.firstName, lastName: found.lastName, department: found.department, position: found.position, supervisor: found.supervisor, hireDate: found.hireDate, employmentType: found.employmentType, status: found.status });
       setHistory(readEntries<HistoryEntry>(recordKey(id, "history")));
       setDocuments(readEntries<DocumentEntry>(recordKey(id, "documents")));
       setTrainings(readEntries<TrainingEntry>(recordKey(id, "trainings")));
@@ -74,6 +79,34 @@ export default function EmployeeRecordPage({ params }: { params: Promise<{ id: s
       localStorage.setItem(recordKey(id, section), JSON.stringify(entries));
     } catch {
       window.alert("No se pudo guardar en este navegador. Comprueba el espacio disponible.");
+    }
+  }
+
+  function saveEmployee(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!employee) return;
+    const firstName = editForm.firstName.trim();
+    const lastName = editForm.lastName.trim();
+    if (!firstName || !lastName || !editForm.hireDate) {
+      setNotice("Nombre, apellidos y fecha de ingreso son obligatorios.");
+      return;
+    }
+    const today = new Date();
+    const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    if (editForm.hireDate > localToday) {
+      setNotice("La fecha de ingreso no puede ser futura.");
+      return;
+    }
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      const drafts: EmployeeDraft[] = stored ? JSON.parse(stored) : [];
+      const updated = drafts.map((item) => String(item.id) === id ? { ...item, ...editForm, firstName, lastName } : item);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      setEmployee(updated.find((item) => String(item.id) === id) ?? null);
+      setNotice("Datos laborales actualizados en esta vista de prueba.");
+      setEditOpen(false);
+    } catch {
+      setNotice("No se pudieron guardar los cambios en este navegador.");
     }
   }
 
@@ -164,9 +197,24 @@ export default function EmployeeRecordPage({ params }: { params: Promise<{ id: s
           <h1 className="page-title">{employee.firstName} {employee.lastName}</h1>
           <p className="page-description">Código provisional: {employee.code}</p>
         </div>
-        <span className="date-pill">{employee.status}</span>
+        <div className="record-header-actions"><span className="date-pill">{employee.status}</span><button type="button" className="secondary-button" onClick={() => { setEditOpen((value) => !value); setNotice(""); }}>{editOpen ? "Cancelar edición" : "Editar expediente"}</button></div>
       </header>
 
+      {notice && <div className="draft-notice" role="status">{notice}</div>}
+      {editOpen && <form className="panel record-edit-form" onSubmit={saveEmployee}>
+        <div className="record-section-heading"><span>✎</span><div><h2>Editar información laboral</h2><p>Actualiza los datos administrativos de este registro de prueba.</p></div></div>
+        <div className="record-edit-grid">
+          <label>Nombre(s) *<input required value={editForm.firstName} onChange={(event) => setEditForm({ ...editForm, firstName: event.target.value })} /></label>
+          <label>Apellidos *<input required value={editForm.lastName} onChange={(event) => setEditForm({ ...editForm, lastName: event.target.value })} /></label>
+          <label>Departamento<input value={editForm.department} onChange={(event) => setEditForm({ ...editForm, department: event.target.value })} /></label>
+          <label>Puesto<input value={editForm.position} onChange={(event) => setEditForm({ ...editForm, position: event.target.value })} /></label>
+          <label>Supervisor<input value={editForm.supervisor} onChange={(event) => setEditForm({ ...editForm, supervisor: event.target.value })} /></label>
+          <label>Fecha de ingreso *<input required type="date" value={editForm.hireDate} onChange={(event) => setEditForm({ ...editForm, hireDate: event.target.value })} /></label>
+          <label>Tipo de vinculación<select value={editForm.employmentType} onChange={(event) => setEditForm({ ...editForm, employmentType: event.target.value })}><option value="indefinido">Indefinido</option><option value="fijo">Plazo fijo</option><option value="temporal">Temporal</option><option value="pasantia">Pasantía</option><option value="otro">Otro</option></select></label>
+          <label>Estado laboral<select value={editForm.status} onChange={(event) => setEditForm({ ...editForm, status: event.target.value })}><option>Activo</option><option>Licencia</option><option>Suspendido</option><option>Terminado</option></select></label>
+        </div>
+        <div className="form-actions"><button type="button" className="secondary-button" onClick={() => setEditOpen(false)}>Cancelar</button><button type="submit" className="primary-button">Guardar cambios</button></div>
+      </form>}
       <section className="record-grid">
         <article className="panel record-card record-main">
           <div className="record-section-heading"><span>01</span><div><h2>Información laboral</h2><p>Datos básicos del vínculo de trabajo.</p></div></div>
