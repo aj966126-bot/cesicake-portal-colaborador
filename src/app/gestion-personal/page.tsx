@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
+type DepartmentDraft = { id: string; name: string; active: boolean };
+type PositionDraft = { id: string; departmentId: string; name: string; active: boolean };
+
 type EmployeeDraft = {
   id: number;
   code: string;
@@ -17,6 +20,8 @@ type EmployeeDraft = {
 };
 
 const STORAGE_KEY = "cesicake-portal-employee-drafts";
+const DEPARTMENTS_KEY = "cesicake-portal-departments";
+const POSITIONS_KEY = "cesicake-portal-positions";
 
 const emptyForm = {
   firstName: "",
@@ -40,6 +45,8 @@ export default function GestionPersonalPage() {
   const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState("");
   const [drafts, setDrafts] = useState<EmployeeDraft[]>([]);
+  const [departments, setDepartments] = useState<DepartmentDraft[]>([]);
+  const [positions, setPositions] = useState<PositionDraft[]>([]);
   const [form, setForm] = useState(emptyForm);
   const [notice, setNotice] = useState("");
 
@@ -56,6 +63,10 @@ export default function GestionPersonalPage() {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) setDrafts(JSON.parse(stored) as EmployeeDraft[]);
+      const savedDepartments = localStorage.getItem(DEPARTMENTS_KEY);
+      const savedPositions = localStorage.getItem(POSITIONS_KEY);
+      if (savedDepartments) setDepartments(JSON.parse(savedDepartments) as DepartmentDraft[]);
+      if (savedPositions) setPositions(JSON.parse(savedPositions) as PositionDraft[]);
     } catch {
       setDrafts([]);
     }
