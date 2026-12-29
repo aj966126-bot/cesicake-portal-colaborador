@@ -11,6 +11,20 @@
 
 ## Roles
 
+### Correspondencia con perfiles existentes
+
+La inspección de solo lectura del esquema actual encontró que `public.profiles` ya tiene los roles `admin`, `manager`, `collaborator`, `cashier` y `production`. También existen los controles `active`, `must_change_password` y `onboarding_required`. Las funciones actuales `is_admin()` e `is_management()` consideran activos a `admin` y `manager` únicamente cuando el cambio de contraseña y el onboarding están completados.
+
+Correspondencia inicial propuesta para el portal:
+
+- `manager` → Gerencia (incluye el perfil Gerencia Administrativa y Auditoría, sujeto a confirmación del perfil concreto).
+- `admin` → Administración, con permisos limitados a la matriz del portal; no hereda automáticamente acceso a salarios, contratos ni evaluaciones.
+- `collaborator` → Colaborador, solo si existe un expediente `portal_` vinculado y acceso habilitado.
+- `cashier` y `production` → sin acceso automático al portal en la primera versión; requieren decisión explícita de Gerencia.
+- `supervisor` → rol propio del portal, concedido mediante asignación controlada; no se añadirá al `CHECK` de `profiles.role`.
+
+El portal no modificará `profiles.role` ni reutilizará `employee_invitations` como expediente laboral. Mantendrá su autorización y vínculo de personal en tablas `portal_`, referenciando `profiles.id`. Así se evita alterar los permisos de Cesi Cake Gestión.
+
 | Capacidad | Gerencia | Administración | Supervisor | Colaborador |
 |---|---:|---:|---:|---:|
 | Consultar directorio completo | Sí | Sí | No | No |
@@ -62,8 +76,8 @@ El supervisor solo puede consultar información laboral no sensible de los emple
 
 ## Implementación técnica prevista
 
-- Tabla `portal_employees` vinculada uno a uno con `profiles.id` cuando se habilite el acceso.
-- Tabla `portal_user_roles` para el rol vigente de cada identidad.
+- Tabla `portal_employees` vinculada uno a uno con `profiles.id` cuando se habilite el acceso. El código de empleado y los datos laborales vivirán aquí; no se creará una tabla paralela de credenciales.
+- Tabla `portal_user_roles` para el rol vigente del portal, separada de `profiles.role`.
 - Tabla `portal_user_permissions` para concesiones sensibles explícitas y revocables.
 - Tablas propias `portal_*` para departamentos, puestos, historial, capacitaciones, comunicados, documentos, reconocimientos y actividades.
 - Funciones SQL de autorización pequeñas y revisables para determinar rol, permisos sensibles y pertenencia al equipo.
