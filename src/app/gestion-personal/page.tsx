@@ -91,7 +91,7 @@ export default function GestionPersonalPage() {
       return;
     }
     const highestCode = drafts.reduce((highest, item) => {
-      const match = item.code.match(/^BORRADOR-(\\d+)$/);
+      const match = item.code.match(/^BORRADOR-(\d+)$/);
       return match ? Math.max(highest, Number(match[1])) : highest;
     }, 0);
     const selectedSupervisor = drafts.find((item) => String(item.id) === form.supervisor);
