@@ -31,9 +31,11 @@ La tabla `employee_invitations` existe, pero no es un expediente laboral complet
 
 Esta inspección fue exclusivamente de lectura: no se ejecutó DDL, no se modificaron políticas, perfiles ni datos.
 
-## Roles y permisos
+## Autoridad, roles y aprobaciones
 
-La matriz inicial se documenta en [`matriz-permisos.md`](./matriz-permisos.md). Se separan los roles Gerencia, Administración, Supervisor y Colaborador. Los permisos de salarios, documentos contractuales, evaluaciones y auditoría son concesiones independientes y no se heredan automáticamente del rol Administración. La matriz es una propuesta técnica inicial; las políticas RLS deberán implementar el mismo alcance en base de datos.
+La autoridad superior del portal corresponde a Dirección (Cesilia, Juanisel y Celianny), con autoridad final para aprobar todos los asuntos. El usuario ocupa Gerencia, por debajo de Dirección y por encima de los equipos de caja y producción. Gerencia podrá aprobar asuntos operativos dentro de las facultades que Dirección delegue. No se presume que Gerencia tenga autoridad final universal ni acceso automático a datos sensibles.
+
+La matriz se documenta en [`matriz-permisos.md`](./matriz-permisos.md). Los roles de aplicación, la jerarquía organizacional y las facultades de aprobación se mantendrán separados. El esquema deberá permitir reglas configurables por tipo de asunto, equipo y nivel de aprobación, con historial auditable. Los nombres de los perfiles actuales de `public.profiles` no determinan por sí solos quién pertenece a Dirección o Gerencia. El organigrama se definirá en una etapa posterior.
 
 ## Expediente de personal
 
