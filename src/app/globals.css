@@ -327,3 +327,38 @@ a { color: inherit; text-decoration: none; }
   .employee-carnet { position:absolute; left:0; top:0; width:90mm; margin:0; box-shadow:none; break-inside:avoid; }
   .carnet-print-button { display:none!important; }
 }
+
+
+/* Directorio de capacitaciones */
+.training-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-bottom:18px; }
+.training-summary { display:grid; gap:8px; padding:17px 19px; }
+.training-summary span { color:#817781; font-size:10px; }
+.training-summary strong { color:var(--cesi); font-size:25px; font-weight:800; }
+.training-directory { padding:21px; }
+.training-directory-head { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+.training-directory-head h2 { margin:0; color:#453a44; font-size:14px; }
+.training-directory-head p { margin:5px 0 0; color:#978e97; font-size:10px; }
+.training-directory-head input { width:min(100%,280px); border:1px solid #e8dfe5; border-radius:8px; padding:10px 12px; color:var(--ink); font:inherit; font-size:11px; }
+.training-filters { display:flex; flex-wrap:wrap; gap:7px; margin:18px 0 12px; padding-bottom:13px; border-bottom:1px solid #f0e8ed; }
+.training-filters button { border:1px solid #eee2e9; border-radius:20px; padding:7px 12px; background:#fff; color:#756a73; font:inherit; font-size:10px; cursor:pointer; }
+.training-filters button.active { border-color:#75254a; background:#75254a; color:#fff; }
+.training-table-wrap { overflow-x:auto; }
+.training-table { width:100%; border-collapse:collapse; text-align:left; }
+.training-table th { padding:10px 9px; color:#978e97; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+.training-table td { padding:13px 9px; border-top:1px solid #f1eaf0; color:#655a64; font-size:10px; vertical-align:middle; }
+.training-table td strong,.training-table td span:not(.training-status) { display:block; }
+.training-table td strong { color:#453a44; font-size:10px; }
+.training-table td span:not(.training-status) { margin-top:4px; color:#978e97; font-size:9px; }
+.training-table .text-button { white-space:nowrap; }
+.training-empty { display:grid; justify-items:start; gap:9px; padding:28px 10px; }
+.training-empty strong { color:#554954; font-size:12px; }
+.training-empty p { margin:0; color:#978e97; font-size:10px; }
+.training-empty a { text-decoration:none; }
+@media (max-width:700px) {
+ .training-summary-grid { grid-template-columns:1fr; gap:8px; }
+ .training-summary { grid-template-columns:1fr auto; align-items:center; padding:13px 15px; }
+ .training-summary strong { font-size:20px; }
+ .training-directory-head { align-items:stretch; flex-direction:column; }
+ .training-directory-head input { width:100%; }
+ .training-table { min-width:650px; }
+}
