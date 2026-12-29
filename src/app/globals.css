@@ -196,3 +196,26 @@ a { color: inherit; text-decoration: none; }
 .record-link { text-decoration:underline; text-underline-offset:3px; }
 @media (max-width:850px) { .record-grid { grid-template-columns:1fr; } }
 @media (max-width:600px) { .record-card { padding:16px; } .record-fields { grid-template-columns:1fr; } .record-empty { margin:30px auto; padding:25px 18px; } }
+
+
+/* Estructura organizacional */
+.organization-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; margin-bottom:18px; }
+.organization-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; align-items:start; }
+.organization-panel { min-width:0; padding:21px; }
+.organization-form { display:grid; gap:11px; padding:16px; margin-bottom:17px; border:1px solid #eee2e9; border-radius:12px; background:#fdfbfc; }
+.organization-form label { display:grid; gap:7px; color:#594e57; font-size:11px; font-weight:700; }
+.organization-form input,.organization-form select { width:100%; min-width:0; border:1px solid #e8dfe5; border-radius:9px; padding:11px 12px; outline:none; background:#fff; color:var(--ink); font-size:12px; }
+.organization-form input:focus,.organization-form select:focus { border-color:var(--cake); box-shadow:0 0 0 3px #e66c9a20; }
+.organization-form button { margin-top:2px; cursor:pointer; }
+.organization-form button:disabled { opacity:.45; cursor:not-allowed; }
+.organization-list { display:grid; }
+.organization-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid #f3eef1; }
+.organization-row:last-child { border-bottom:0; }
+.organization-row > div:first-child { display:grid; gap:5px; min-width:0; }
+.organization-row strong { color:#453a44; font-size:12px; }
+.organization-row span { color:#978e97; font-size:10px; line-height:1.5; }
+.organization-row-actions { display:flex; align-items:center; gap:9px; flex:none; }
+.text-button { border:0; padding:5px 0; background:transparent; color:var(--cesi); font-size:10px; font-weight:700; cursor:pointer; }
+.status-inactive { background:#f2eff1; color:#807780; }
+@media (max-width:900px) { .organization-grid { grid-template-columns:1fr; } }
+@media (max-width:600px) { .organization-summary { gap:10px; } .organization-panel { padding:15px; } .organization-row { align-items:flex-start; flex-direction:column; } .organization-row-actions { width:100%; justify-content:space-between; } }
