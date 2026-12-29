@@ -430,3 +430,30 @@ a { color: inherit; text-decoration: none; }
  .institutional-doc-meta { align-items:flex-start; flex-direction:column; }
  .institutional-doc-actions { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Módulo de reconocimientos de demostración */
+.recognition-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; margin-bottom:17px; }
+.recognition-summary { padding:18px 20px; display:grid; gap:8px; }
+.recognition-summary span { color:#827983; font-size:11px; }
+.recognition-summary strong { color:var(--cesi); font-size:25px; }
+.recognition-layout { display:grid; grid-template-columns:minmax(285px,.8fr) minmax(0,1.4fr); gap:17px; align-items:start; }
+.recognition-compose,.recognition-list-panel { min-width:0; padding:21px; }
+.recognition-compose .announcement-form button { margin-top:3px; cursor:pointer; }
+.recognition-compose .announcement-form button:disabled { opacity:.5; cursor:not-allowed; }
+.recognition-list { display:grid; gap:10px; }
+.recognition-card { padding:16px; border:1px solid #f0e5eb; border-radius:12px; background:#fff; }
+.recognition-card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.recognition-card time { color:#978e97; font-size:9px; }
+.recognition-card h3 { margin:12px 0 7px; color:#453a44; font-size:13px; }
+.recognition-card > strong { display:block; color:#655a64; font-size:10px; }
+.recognition-card small { margin-left:5px; color:#a0969f; font-weight:400; }
+.recognition-card > p { margin:9px 0 0; color:#756a73; font-size:10px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.recognition-card .announcement-card-footer { margin-top:12px; }
+@media (max-width:900px) { .recognition-layout { grid-template-columns:1fr; } }
+@media (max-width:600px) {
+  .recognition-summary-grid { gap:10px; }
+  .recognition-summary { padding:14px; }
+  .recognition-compose,.recognition-list-panel { padding:15px; }
+  .recognition-card-top { align-items:flex-start; flex-direction:column; }
+}
