@@ -23,6 +23,14 @@ Esta decisión no autoriza cambios sobre producción. La conexión, las tablas y
 - Las decisiones de acceso no dependerán de metadatos editables por el propio usuario.
 - La clave service role, si llegara a ser necesaria para una operación administrativa controlada, permanecerá exclusivamente en el servidor.
 
+## Inspección de esquema existente (solo lectura)
+
+La revisión del proyecto Supabase actual confirmó que `public.profiles` ya existe y usa `id` como UUID vinculado a `auth.users.id`. Sus roles permitidos actuales son `admin`, `manager`, `collaborator`, `cashier` y `production`; también incluye `active`, `must_change_password` y `onboarding_required`. Existen las funciones `is_admin()` e `is_management()` y políticas RLS propias para `profiles`. El portal no debe cambiar estas columnas, restricciones, funciones ni políticas porque pertenecen a Cesi Cake Gestión.
+
+La tabla `employee_invitations` existe, pero no es un expediente laboral completo; no se reutilizará como directorio de personal. No se encontró una tabla de empleados que cubra los campos requeridos por el portal. Por tanto, el portal necesitará sus propias tablas `portal_`, con vínculo opcional/único a `profiles.id`.
+
+Esta inspección fue exclusivamente de lectura: no se ejecutó DDL, no se modificaron políticas, perfiles ni datos.
+
 ## Roles y permisos
 
 La matriz inicial se documenta en [`matriz-permisos.md`](./matriz-permisos.md). Se separan los roles Gerencia, Administración, Supervisor y Colaborador. Los permisos de salarios, documentos contractuales, evaluaciones y auditoría son concesiones independientes y no se heredan automáticamente del rol Administración. La matriz es una propuesta técnica inicial; las políticas RLS deberán implementar el mismo alcance en base de datos.
