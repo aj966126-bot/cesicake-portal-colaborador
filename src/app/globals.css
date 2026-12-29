@@ -280,3 +280,17 @@ a { color: inherit; text-decoration: none; }
  .record-entry > div:first-child { flex-direction:column; gap:4px; }
  .record-entry time { white-space:normal; }
 }
+
+
+.record-header-actions { display:flex; align-items:center; gap:9px; }
+.record-header-actions .secondary-button { white-space:nowrap; cursor:pointer; }
+.record-edit-form { margin-bottom:18px; padding:22px; }
+.record-edit-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin-top:18px; }
+.record-edit-grid label { display:grid; gap:6px; color:#594e57; font-size:10px; font-weight:700; }
+.record-edit-grid input,.record-edit-grid select { width:100%; min-width:0; border:1px solid #e8dfe5; border-radius:8px; padding:10px 11px; background:#fff; color:var(--ink); font:inherit; font-size:11px; }
+.record-edit-grid input:focus,.record-edit-grid select:focus { outline:none; border-color:var(--cake); box-shadow:0 0 0 3px #e66c9a20; }
+.record-edit-form .form-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:17px; }
+@media (max-width:600px) {
+ .record-header-actions { align-items:flex-start; flex-direction:column; }
+ .record-edit-grid { grid-template-columns:1fr; }
+}
