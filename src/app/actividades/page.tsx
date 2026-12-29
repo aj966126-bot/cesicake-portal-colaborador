@@ -76,7 +76,7 @@ export default function ActividadesPage() {
   const filtered = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("es");
     return items.filter((item) => {
-      const statusMatches = filter === "all" || (filter === "upcoming" ? !isPast(item.date, item.time) : isPast(item.date));
+      const statusMatches = filter === "all" || (filter === "upcoming" ? !isPast(item.date, item.time) : isPast(item.date, item.time));
       const text = `${item.title} ${item.category} ${item.location} ${item.audience} ${item.description}`.toLocaleLowerCase("es");
       return statusMatches && text.includes(term);
     }).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
