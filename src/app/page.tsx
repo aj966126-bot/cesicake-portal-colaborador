@@ -8,7 +8,7 @@ const stats = [
 const shortcuts = [
   { title: "Gestión de Personal", detail: "Empleados y expedientes", icon: "♙", href: "/gestion-personal" },
   { title: "Departamentos y puestos", detail: "Estructura organizacional", icon: "▦", href: "/organizacion" },
-  { title: "Organigrama", detail: "Jerarquía del equipo", icon: "⌘", href: "/organizacion" },
+  { title: "Organigrama", detail: "Jerarquía del equipo", icon: "⌘", href: "/organigrama" },
   { title: "Capacitaciones", detail: "Formación del personal", icon: "▤" },
   { title: "Comunicados", detail: "Avisos institucionales", icon: "◉" },
   { title: "Carnets digitales", detail: "Identificación del personal", icon: "▣" }
