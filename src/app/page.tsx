@@ -30,7 +30,7 @@ export default function HomePage() {
           <div className="nav-label">ESPACIO DE TRABAJO</div>
           <div className="nav-list">
             <a className="nav-link active" href="#"><span className="nav-icon">⌂</span>Resumen</a>
-            <a className="nav-link" href="#personal"><span className="nav-icon">♙</span>Gestión de personal</a>
+            <a className="nav-link" href="/gestion-personal"><span className="nav-icon">♙</span>Gestión de personal</a>
             <a className="nav-link" href="#organizacion"><span className="nav-icon">▦</span>Organización</a>
             <a className="nav-link" href="#capacitaciones"><span className="nav-icon">▤</span>Capacitaciones</a>
             <a className="nav-link" href="#comunicados"><span className="nav-icon">◉</span>Comunicados</a>
@@ -46,7 +46,7 @@ export default function HomePage() {
       <main className="main-area">
         <header className="topbar">
           <div className="breadcrumb">Cesi Cake <span> / </span> <strong>Resumen</strong></div>
-          <div className="user-chip"><div className="avatar">CC</div><span>Portal institucional</span></div>
+          <div className="user-chip"><div className="avatar">CC</div><span>Portal institucional</span><a className="panel-link" href="/login">Ingresar</a></div>
         </header>
 
         <section className="content">
@@ -74,7 +74,7 @@ export default function HomePage() {
               <div className="panel-heading"><h2>Accesos principales</h2><span className="panel-link">MÓDULOS DEL PORTAL</span></div>
               <div className="quick-grid">
                 {shortcuts.map((item) => (
-                  <a className="quick-item" href="#" key={item.title}>
+                  <a className="quick-item" href={item.title === "Gestión de Personal" ? "/gestion-personal" : "#"} key={item.title}>
                     <div className="quick-symbol">{item.icon}</div>
                     <div><strong>{item.title}</strong><span>{item.detail}</span></div>
                   </a>
