@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 
 type EmployeeDraft = {
   id: number;
@@ -18,7 +18,8 @@ type EmployeeDraft = {
 
 const STORAGE_KEY = "cesicake-portal-employee-drafts";
 
-export default function EmployeeRecordPage({ params }: { params: { id: string } }) {
+export default function EmployeeRecordPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const [employee, setEmployee] = useState<EmployeeDraft | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -26,13 +27,13 @@ export default function EmployeeRecordPage({ params }: { params: { id: string } 
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       const drafts: EmployeeDraft[] = stored ? JSON.parse(stored) : [];
-      setEmployee(drafts.find((item) => String(item.id) === params.id) ?? null);
+      setEmployee(drafts.find((item) => String(item.id) === id) ?? null);
     } catch {
       setEmployee(null);
     } finally {
       setLoaded(true);
     }
-  }, [params.id]);
+  }, [id]);
 
   if (!loaded) {
     return <main className="management-page"><p className="page-description">Cargando expediente…</p></main>;
