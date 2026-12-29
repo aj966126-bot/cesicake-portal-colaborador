@@ -78,11 +78,32 @@ export default function GestionPersonalPage() {
 
   function addDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextId = drafts.length + 1;
-    const selectedSupervisor = drafts.find((item) => String(item.id) === form.supervisor);\n    const employee: EmployeeDraft = {
+    const firstName = form.firstName.trim();
+    const lastName = form.lastName.trim();
+    if (!firstName || !lastName) {
+      setNotice("Indica el nombre y los apellidos del empleado.");
+      return;
+    }
+    const today = new Date();
+    const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    if (form.hireDate > localToday) {
+      setNotice("La fecha de ingreso no puede ser futura.");
+      return;
+    }
+    const highestCode = drafts.reduce((highest, item) => {
+      const match = item.code.match(/^BORRADOR-(\\d+)$/);
+      return match ? Math.max(highest, Number(match[1])) : highest;
+    }, 0);
+    const selectedSupervisor = drafts.find((item) => String(item.id) === form.supervisor);
+    const employee: EmployeeDraft = {
       id: Date.now(),
-      code: `BORRADOR-${String(nextId).padStart(3, "0")}`,
-      ...form
+      code: `BORRADOR-${String(highestCode + 1).padStart(3, "0")}`,
+      ...form,
+      firstName,
+      lastName,
+      department: departments.find((item) => item.id === form.department)?.name ?? "",
+      position: positions.find((item) => item.id === form.position)?.name ?? "",
+      supervisor: selectedSupervisor ? `${selectedSupervisor.firstName} ${selectedSupervisor.lastName}` : ""
     };
     const updated = [employee, ...drafts];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
@@ -139,9 +160,24 @@ export default function GestionPersonalPage() {
             <div className="form-grid">
               <label>Nombre(s) *<input required value={form.firstName} onChange={(event) => updateField("firstName", event.target.value)} placeholder="Nombre del empleado" /></label>
               <label>Apellidos *<input required value={form.lastName} onChange={(event) => updateField("lastName", event.target.value)} placeholder="Apellidos" /></label>
-              <label>Departamento<input value={form.department} onChange={(event) => updateField("department", event.target.value)} placeholder="Ej. Administración" /></label>
-              <label>Puesto<input value={form.position} onChange={(event) => updateField("position", event.target.value)} placeholder="Puesto de trabajo" /></label>
-              <label>Supervisor<input value={form.supervisor} onChange={(event) => updateField("supervisor", event.target.value)} placeholder="Nombre del supervisor (opcional)" /></label>
+              <label>Departamento
+                <select value={form.department} onChange={(event) => { updateField("department", event.target.value); updateField("position", ""); }}>
+                  <option value="">Sin asignar</option>
+                  {departments.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+              <label>Puesto
+                <select value={form.position} onChange={(event) => updateField("position", event.target.value)} disabled={!positions.some((item) => item.active && (!form.department || item.departmentId === form.department))}>
+                  <option value="">Sin asignar</option>
+                  {positions.filter((item) => item.active && (!form.department || item.departmentId === form.department)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+              <label>Supervisor
+                <select value={form.supervisor} onChange={(event) => updateField("supervisor", event.target.value)}>
+                  <option value="">Sin asignar</option>
+                  {drafts.map((item) => <option key={item.id} value={String(item.id)}>{item.firstName} {item.lastName} · {item.code}</option>)}
+                </select>
+              </label>
               <label>Fecha de ingreso *<input required type="date" value={form.hireDate} onChange={(event) => updateField("hireDate", event.target.value)} /></label>
               <label>Tipo de vinculación
                 <select value={form.employmentType} onChange={(event) => updateField("employmentType", event.target.value)}>
