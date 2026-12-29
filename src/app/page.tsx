@@ -6,9 +6,9 @@ const stats = [
 ];
 
 const shortcuts = [
-  { title: "Gestión de Personal", detail: "Empleados y expedientes", icon: "♙" },
-  { title: "Departamentos y puestos", detail: "Estructura organizacional", icon: "▦" },
-  { title: "Organigrama", detail: "Jerarquía del equipo", icon: "⌘" },
+  { title: "Gestión de Personal", detail: "Empleados y expedientes", icon: "♙", href: "/gestion-personal" },
+  { title: "Departamentos y puestos", detail: "Estructura organizacional", icon: "▦", href: "/organizacion" },
+  { title: "Organigrama", detail: "Jerarquía del equipo", icon: "⌘", href: "/organizacion" },
   { title: "Capacitaciones", detail: "Formación del personal", icon: "▤" },
   { title: "Comunicados", detail: "Avisos institucionales", icon: "◉" },
   { title: "Carnets digitales", detail: "Identificación del personal", icon: "▣" }
@@ -74,7 +74,7 @@ export default function HomePage() {
               <div className="panel-heading"><h2>Accesos principales</h2><span className="panel-link">MÓDULOS DEL PORTAL</span></div>
               <div className="quick-grid">
                 {shortcuts.map((item) => (
-                  <a className="quick-item" href={item.title === "Gestión de Personal" ? "/gestion-personal" : "#"} key={item.title}>
+                  <a className="quick-item" href={item.href ?? "#"} key={item.title}>
                     <div className="quick-symbol">{item.icon}</div>
                     <div><strong>{item.title}</strong><span>{item.detail}</span></div>
                   </a>
