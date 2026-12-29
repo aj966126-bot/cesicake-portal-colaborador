@@ -294,3 +294,36 @@ a { color: inherit; text-decoration: none; }
  .record-header-actions { align-items:flex-start; flex-direction:column; }
  .record-edit-grid { grid-template-columns:1fr; }
 }
+
+
+/* Carnet digital de demostración */
+.carnet-toolbar { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:0 0 14px; padding:15px 18px; border:1px solid #eee2e9; border-radius:12px; background:#fff; }
+.carnet-toolbar strong { color:#453a44; font-size:12px; }
+.carnet-toolbar p { margin:4px 0 0; color:#978e97; font-size:10px; line-height:1.5; }
+.carnet-toolbar button { flex:none; cursor:pointer; }
+.employee-carnet { width:min(100%,440px); margin:0 0 20px; padding:20px; border:1px solid #eadde4; border-radius:16px; background:linear-gradient(135deg,#fff 0%,#fff8fb 100%); box-shadow:0 8px 24px rgba(70,35,55,.07); }
+.employee-carnet-brand { display:flex; align-items:center; gap:10px; padding-bottom:15px; border-bottom:1px solid #f0e5eb; }
+.carnet-mark { display:grid; place-items:center; width:39px; height:39px; border-radius:11px; background:var(--cesi); color:#fff; font-size:13px; font-weight:800; }
+.employee-carnet-brand > div { display:grid; gap:3px; }
+.employee-carnet-brand strong { color:var(--cesi); font-size:13px; letter-spacing:1px; }
+.employee-carnet-brand small,.employee-carnet-footer small { color:#978e97; font-size:8px; letter-spacing:.8px; }
+.carnet-label { margin-left:auto; padding:5px 8px; border-radius:20px; background:#f8edf2; color:var(--cesi); font-size:8px; font-weight:800; letter-spacing:1px; }
+.employee-carnet-body { display:flex; align-items:center; gap:15px; padding:20px 0; }
+.carnet-avatar { display:grid; place-items:center; width:66px; height:66px; flex:none; border:2px solid #f0dce6; border-radius:50%; background:#f8edf2; color:var(--cesi); font-size:19px; font-weight:800; }
+.carnet-identity { display:grid; gap:5px; min-width:0; }
+.carnet-identity strong { color:#453a44; font-size:15px; overflow-wrap:anywhere; }
+.carnet-identity span { color:#817781; font-size:10px; overflow-wrap:anywhere; }
+.employee-carnet-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:13px; border-top:1px solid #f0e5eb; }
+.employee-carnet-footer > div { display:grid; gap:5px; }
+.employee-carnet-footer > div strong { color:var(--cesi); font-size:13px; letter-spacing:.7px; }
+.carnet-status,.carnet-status-active { padding:5px 9px; border-radius:20px; background:#f4eff2; color:#786b75; font-size:9px; font-weight:800; }
+.carnet-status-active { background:#eef7f0; color:#39724d; }
+.carnet-disclaimer { margin:13px 0 0; color:#978e97; font-size:8px; line-height:1.5; text-align:center; }
+.carnet-print-button { width:100%; margin-top:14px; cursor:pointer; }
+@media (max-width:600px) { .carnet-toolbar { align-items:flex-start; flex-direction:column; } .carnet-toolbar button { width:100%; } .employee-carnet { padding:16px; } }
+@media print {
+  body:has(.employee-carnet) * { visibility:hidden!important; }
+  .employee-carnet,.employee-carnet * { visibility:visible!important; }
+  .employee-carnet { position:absolute; left:0; top:0; width:90mm; margin:0; box-shadow:none; break-inside:avoid; }
+  .carnet-print-button { display:none!important; }
+}
