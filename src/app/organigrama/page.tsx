@@ -76,7 +76,19 @@ export default function OrganigramaPage() {
     () => activePositions.filter((item) => !item.reportsTo || !validParentIds.has(item.reportsTo)),
     [activePositions, validParentIds],
   );
-  const unrepresented = activePositions.filter((item) => !roots.some((root) => root.id === item.id));
+  const reachableIds = useMemo(() => {
+    const visited = new Set<string>();
+    const visit = (id: string, path: Set<string>) => {
+      if (path.has(id) || visited.has(id)) return;
+      visited.add(id);
+      const nextPath = new Set(path);
+      nextPath.add(id);
+      activePositions.filter((item) => item.reportsTo === id && item.id !== id).forEach((child) => visit(child.id, nextPath));
+    };
+    roots.forEach((root) => visit(root.id, new Set<string>()));
+    return visited;
+  }, [activePositions, roots]);
+  const unrepresented = activePositions.filter((item) => !reachableIds.has(item.id));
 
   if (!loaded) return <main className="management-page"><p className="page-description">Cargando organigrama…</p></main>;
 
