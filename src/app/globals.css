@@ -457,3 +457,33 @@ a { color: inherit; text-decoration: none; }
   .recognition-compose,.recognition-list-panel { padding:15px; }
   .recognition-card-top { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Agenda de actividades internas de demostración */
+.activity-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-bottom:17px; }
+.activity-summary { display:grid; gap:8px; padding:17px 19px; }
+.activity-summary span { color:#817781; font-size:10px; }
+.activity-summary strong { color:var(--cesi); font-size:25px; font-weight:800; }
+.activity-module-layout { display:grid; grid-template-columns:minmax(290px,.8fr) minmax(0,1.4fr); gap:17px; align-items:start; }
+.activity-compose,.activity-list-panel { min-width:0; padding:21px; }
+.activity-form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.activity-cancel { width:100%; cursor:pointer; }
+.activity-list-cards { display:grid; gap:11px; }
+.activity-event-card { padding:16px; border:1px solid #f0e5eb; border-radius:12px; background:#fff; }
+.activity-event-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.activity-state { padding:5px 9px; border-radius:20px; background:#eef7f0; color:#39724d; font-size:9px; font-weight:700; }
+.activity-state-past { background:#f2eef1; color:#786b75; }
+.activity-event-card h3 { margin:12px 0 7px; color:#453a44; font-size:13px; }
+.activity-event-meta { display:flex; flex-wrap:wrap; gap:8px 14px; color:#978e97; font-size:9px; }
+.activity-event-card > p { margin:11px 0 0; color:#756a73; font-size:10px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.activity-event-audience { margin-top:10px; color:#978e97; font-size:9px; }
+.activity-event-card .announcement-card-footer { margin-top:12px; }
+@media (max-width:900px) { .activity-module-layout { grid-template-columns:1fr; } }
+@media (max-width:600px) {
+  .activity-summary-grid { grid-template-columns:1fr; gap:8px; }
+  .activity-summary { grid-template-columns:1fr auto; align-items:center; padding:13px 15px; }
+  .activity-summary strong { font-size:20px; }
+  .activity-compose,.activity-list-panel { padding:15px; }
+  .activity-form-row { grid-template-columns:1fr; }
+  .activity-event-top { align-items:flex-start; }
+}
