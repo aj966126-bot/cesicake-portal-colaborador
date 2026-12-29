@@ -79,7 +79,7 @@ export default function GestionPersonalPage() {
   function addDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextId = drafts.length + 1;
-    const employee: EmployeeDraft = {
+    const selectedSupervisor = drafts.find((item) => String(item.id) === form.supervisor);\n    const employee: EmployeeDraft = {
       id: Date.now(),
       code: `BORRADOR-${String(nextId).padStart(3, "0")}`,
       ...form
