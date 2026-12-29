@@ -29,8 +29,19 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat("es-DO", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
 }
 
-function isPast(date: string) {
-  return date < localDate();
+function localTime() {
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).format(new Date());
+}
+
+function isPast(date: string, time: string) {
+  const today = localDate();
+  if (date < today) return true;
+  if (date > today || !time) return false;
+  return time <= localTime();
 }
 
 export default function ActividadesPage() {
@@ -59,13 +70,13 @@ export default function ActividadesPage() {
     }
   }, []);
 
-  const upcoming = items.filter((item) => !isPast(item.date)).length;
+  const upcoming = items.filter((item) => !isPast(item.date, item.time)).length;
   const completed = items.length - upcoming;
 
   const filtered = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("es");
     return items.filter((item) => {
-      const statusMatches = filter === "all" || (filter === "upcoming" ? !isPast(item.date) : isPast(item.date));
+      const statusMatches = filter === "all" || (filter === "upcoming" ? !isPast(item.date, item.time) : isPast(item.date));
       const text = `${item.title} ${item.category} ${item.location} ${item.audience} ${item.description}`.toLocaleLowerCase("es");
       return statusMatches && text.includes(term);
     }).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
@@ -205,7 +216,7 @@ export default function ActividadesPage() {
           ) : (
             <div className="activity-list-cards">
               {filtered.map((item) => <article className="activity-event-card" key={item.id}>
-                <div className="activity-event-top"><span className="announcement-category">{item.category}</span><span className={isPast(item.date) ? "activity-state activity-state-past" : "activity-state"}>{isPast(item.date) ? "Realizada" : "Próxima"}</span></div>
+                <div className="activity-event-top"><span className="announcement-category">{item.category}</span><span className={isPast(item.date, item.time) ? "activity-state activity-state-past" : "activity-state"}>{isPast(item.date, item.time) ? "Realizada" : "Próxima"}</span></div>
                 <h3>{item.title}</h3>
                 <div className="activity-event-meta"><span>{formatDate(item.date)}{item.time ? ` · ${item.time}` : ""}</span>{item.location && <span>{item.location}</span>}</div>
                 <p>{item.description}</p>
