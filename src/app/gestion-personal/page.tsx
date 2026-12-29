@@ -52,7 +52,16 @@ export default function GestionPersonalPage() {
     );
   }, [drafts, query]);
 
-  useEffect(() => {\n    try {\n      const stored = localStorage.getItem(STORAGE_KEY);\n      if (stored) setDrafts(JSON.parse(stored) as EmployeeDraft[]);\n    } catch {\n      setDrafts([]);\n    }\n  }, []);\n\n  function updateField(field: keyof typeof emptyForm, value: string) {
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) setDrafts(JSON.parse(stored) as EmployeeDraft[]);
+    } catch {
+      setDrafts([]);
+    }
+  }, []);
+
+  function updateField(field: keyof typeof emptyForm, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
@@ -64,7 +73,9 @@ export default function GestionPersonalPage() {
       code: `BORRADOR-${String(nextId).padStart(3, "0")}`,
       ...form
     };
-    setDrafts((current) => {\n      const updated = [employee, ...current];\n      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));\n      return updated;\n    });
+    const updated = [employee, ...drafts];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    setDrafts(updated);
     setForm(emptyForm);
     setShowForm(false);
     setNotice("Registro agregado únicamente a esta vista de prueba. Todavía no se ha guardado en una base de datos.");
