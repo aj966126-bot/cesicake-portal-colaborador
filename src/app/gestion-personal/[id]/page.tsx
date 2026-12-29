@@ -52,7 +52,7 @@ export default function EmployeeRecordPage({ params }: { params: Promise<{ id: s
   const [historyOpen, setHistoryOpen] = useState(false);
   const [documentOpen, setDocumentOpen] = useState(false);
   const [trainingOpen, setTrainingOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);\n  const [carnetOpen, setCarnetOpen] = useState(false);
   const [editForm, setEditForm] = useState({ firstName: "", lastName: "", department: "", position: "", supervisor: "", hireDate: "", employmentType: "indefinido", status: "Activo" });
   const [notice, setNotice] = useState("");
 
@@ -201,6 +201,20 @@ export default function EmployeeRecordPage({ params }: { params: Promise<{ id: s
       </header>
 
       {notice && <div className="draft-notice" role="status">{notice}</div>}
+      <section className="carnet-toolbar">
+        <div><strong>Carnet digital</strong><p>Vista previa de identificación interna. No es una credencial oficial.</p></div>
+        <button type="button" className="secondary-button" onClick={() => setCarnetOpen((value) => !value)}>{carnetOpen ? "Ocultar carnet" : "Ver carnet"}</button>
+      </section>
+      {carnetOpen && <section className="employee-carnet" aria-label="Vista previa del carnet digital">
+        <div className="employee-carnet-brand"><span className="carnet-mark">CC</span><div><strong>CESI CAKE</strong><small>PORTAL DEL COLABORADOR</small></div><span className="carnet-label">DEMO</span></div>
+        <div className="employee-carnet-body">
+          <div className="carnet-avatar" aria-hidden="true">{employee.firstName.charAt(0).toUpperCase()}{employee.lastName.charAt(0).toUpperCase()}</div>
+          <div className="carnet-identity"><strong>{employee.firstName} {employee.lastName}</strong><span>{employee.position || "Puesto no asignado"}</span><span>{employee.department || "Departamento no asignado"}</span></div>
+        </div>
+        <div className="employee-carnet-footer"><div><small>CÓDIGO DE EMPLEADO</small><strong>{employee.code}</strong></div><span className={employee.status === "Activo" ? "carnet-status-active" : "carnet-status"}>{employee.status}</span></div>
+        <p className="carnet-disclaimer">Identificación de demostración · Sujeta a validación administrativa</p>
+        <button type="button" className="primary-button carnet-print-button" onClick={() => window.print()}>Imprimir carnet</button>
+      </section>}
       {editOpen && <form className="panel record-edit-form" onSubmit={saveEmployee}>
         <div className="record-section-heading"><span>✎</span><div><h2>Editar información laboral</h2><p>Actualiza los datos administrativos de este registro de prueba.</p></div></div>
         <div className="record-edit-grid">
