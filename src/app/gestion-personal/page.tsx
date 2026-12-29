@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type EmployeeDraft = {
   id: number;
@@ -15,6 +15,8 @@ type EmployeeDraft = {
   employmentType: string;
   status: string;
 };
+
+const STORAGE_KEY = "cesicake-portal-employee-drafts";
 
 const emptyForm = {
   firstName: "",
@@ -50,7 +52,7 @@ export default function GestionPersonalPage() {
     );
   }, [drafts, query]);
 
-  function updateField(field: keyof typeof emptyForm, value: string) {
+  useEffect(() => {\n    try {\n      const stored = localStorage.getItem(STORAGE_KEY);\n      if (stored) setDrafts(JSON.parse(stored) as EmployeeDraft[]);\n    } catch {\n      setDrafts([]);\n    }\n  }, []);\n\n  function updateField(field: keyof typeof emptyForm, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
@@ -62,7 +64,7 @@ export default function GestionPersonalPage() {
       code: `BORRADOR-${String(nextId).padStart(3, "0")}`,
       ...form
     };
-    setDrafts((current) => [employee, ...current]);
+    setDrafts((current) => {\n      const updated = [employee, ...current];\n      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));\n      return updated;\n    });
     setForm(emptyForm);
     setShowForm(false);
     setNotice("Registro agregado únicamente a esta vista de prueba. Todavía no se ha guardado en una base de datos.");
@@ -166,7 +168,7 @@ export default function GestionPersonalPage() {
             <tbody>
               {filteredDrafts.length > 0 ? filteredDrafts.map((employee) => (
                 <tr key={employee.id}>
-                  <td><span className="provisional-code">{employee.code}</span></td>
+                  <td><Link href={`/gestion-personal/${employee.id}`} className="provisional-code record-link">{employee.code}</Link></td>
                   <td><strong>{employee.firstName} {employee.lastName}</strong></td>
                   <td>{employee.department || "—"}</td>
                   <td>{employee.position || "—"}</td>
