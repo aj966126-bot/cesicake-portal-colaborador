@@ -167,15 +167,15 @@ export default function GestionPersonalPage() {
                 </select>
               </label>
               <label>Puesto
-                <select value={form.position} onChange={(event) => updateField("position", event.target.value)} disabled={!positions.some((item) => item.active && (!form.department || item.departmentId === form.department))}>
+                <select value={form.position} onChange={(event) => updateField("position", event.target.value)} disabled={!form.department || !positions.some((item) => item.active && item.departmentId === form.department)}>
                   <option value="">Sin asignar</option>
-                  {positions.filter((item) => item.active && (!form.department || item.departmentId === form.department)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  {positions.filter((item) => item.active && item.departmentId === form.department).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
               </label>
               <label>Supervisor
                 <select value={form.supervisor} onChange={(event) => updateField("supervisor", event.target.value)}>
                   <option value="">Sin asignar</option>
-                  {drafts.map((item) => <option key={item.id} value={String(item.id)}>{item.firstName} {item.lastName} · {item.code}</option>)}
+                  {drafts.filter((item) => item.status === "Activo").map((item) => <option key={item.id} value={String(item.id)}>{item.firstName} {item.lastName} · {item.code}</option>)}
                 </select>
               </label>
               <label>Fecha de ingreso *<input required type="date" value={form.hireDate} onChange={(event) => updateField("hireDate", event.target.value)} /></label>
