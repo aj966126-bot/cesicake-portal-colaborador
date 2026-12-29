@@ -52,7 +52,8 @@ export default function EmployeeRecordPage({ params }: { params: Promise<{ id: s
   const [historyOpen, setHistoryOpen] = useState(false);
   const [documentOpen, setDocumentOpen] = useState(false);
   const [trainingOpen, setTrainingOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);\n  const [carnetOpen, setCarnetOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [carnetOpen, setCarnetOpen] = useState(false);
   const [editForm, setEditForm] = useState({ firstName: "", lastName: "", department: "", position: "", supervisor: "", hireDate: "", employmentType: "indefinido", status: "Activo" });
   const [notice, setNotice] = useState("");
 
