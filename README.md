@@ -23,7 +23,7 @@ Portal institucional independiente para la gestión del personal de Cesi Cake.
 - Agenda de actividades internas (registros locales de demostración)
 
 ## Seguridad y ambientes
-El portal es independiente de Cesi Cake Gestión. La autenticación se vinculará a los perfiles existentes; no se duplicarán usuarios. El desarrollo y las pruebas deben realizarse en un entorno separado. No ejecutar migraciones ni cambios sobre producción sin autorización expresa.
+El portal es independiente de Cesi Cake Gestión. La autenticación se vinculará a los perfiles existentes; no se duplicarán usuarios. Los roles y permisos propuestos están documentados en `docs/matriz-permisos.md`, y las decisiones técnicas en `docs/decisiones-arquitectura.md`. El desarrollo y las pruebas deben realizarse en un entorno separado. No ejecutar migraciones ni cambios sobre producción sin autorización expresa.
 
 ## Estado
 La interfaz y los flujos de demostración se están construyendo por etapas. La conexión de autenticación y el almacenamiento compartido se incorporarán después de definir y autorizar el entorno correspondiente.
