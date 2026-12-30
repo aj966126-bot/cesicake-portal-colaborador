@@ -20,17 +20,17 @@ Una delegación puede permitir que Gerencia emita la decisión operativa final p
 | Expediente propio | Lectura | Lectura | Lectura propia | Lectura propia | Lectura propia |
 | Expedientes de personal | Según función | Gestión operativa | Gestión autorizada | Solo equipo asignado | No |
 | Salarios | Según permiso sensible | Solo con permiso explícito | Solo con permiso explícito | No | No |
-| Contratos y documentos sensibles | Según permiso sensible | Solo con permiso explícito | Solo con permiso explícito | No | Solo documentos propios autorizados |
-| Evaluaciones | Según permiso sensible | Solo con permiso explícito | Solo con permiso explícito | Solo con permiso explícito | Solo las propias que se habiliten |
-| Departamentos y puestos | Administrar | Administrar cuando se habilite | Administrar | Lectura si procede | Lectura publicada |
-| Organigrama | Lectura | Lectura | Lectura | Lectura | Lectura |
+| Contratos y documentos sensibles | Permiso explícito + ámbito | Permiso explícito + ámbito | Permiso explícito + ámbito | No por defecto | No por defecto |
+| Evaluaciones | Permiso explícito + ámbito | Permiso explícito + ámbito | Permiso explícito + ámbito | No por defecto | No por defecto |
+| Departamentos y puestos | Gestión con permiso | Gestión cuando se habilite | Gestión con permiso | Lectura por ámbito | Lectura de activos con permiso |
+| Organigrama | Lectura habilitada | Lectura habilitada | Lectura habilitada | Lectura habilitada | Lectura habilitada |
 | Comunicados y actividades | Administrar | Administrar | Administrar | Según audiencia | Según audiencia |
 | Catálogo institucional de documentos | Administrar | Administrar | Administrar | Según audiencia | Según audiencia |
 | Solicitudes propias | Sí | Sí | Sí | Sí | Sí |
-| Solicitudes de su equipo | Todas | Según alcance | Según función | Según asignación | No |
-| Resolver aprobaciones | Todas | Solo delegadas y dentro del alcance | No por defecto | No por defecto | No |
+| Solicitudes de su equipo | Según permiso y ámbito | Según alcance | Según función | Según asignación | No |
+| Resolver aprobaciones | Solo pasos y electores habilitados | Solo delegadas y dentro del alcance | No por función administrativa | No por rol | No por rol |
 | Reglas y delegaciones | Administrar | Consultar las propias | No | No | No |
-| Auditoría | Según permiso | Solo con permiso explícito | No por defecto | No | No |
+| Auditoría | Permiso explícito | Permiso explícito | Permiso explícito | No por defecto | No por defecto |
 
 Esta matriz es una base de diseño, no una concesión de permisos activa. Los permisos sensibles se asignan de manera independiente y auditable. “Según función” no autoriza acceso automático: debe traducirse a una concesión concreta antes de implementar.
 
@@ -65,7 +65,7 @@ Las funciones se diseñarán con privilegio mínimo. Preferir SECURITY INVOKER; 
 - portal_can_read_document(uuid): permiso para el empleado y la clasificación documental.
 - portal_can_read_request(uuid): solicitante, aprobador autorizado o autoridad institucional habilitada.
 
-Ninguna función debe aceptar un profile_id arbitrario como identidad del actor. La identidad se obtiene de auth.uid() y se comprueba contra el perfil existente.
+Ninguna función debe aceptar un profile_id arbitrario como identidad del actor. Revisar también `must_change_password` y el claim `is_anonymous`; la ausencia de configuración de acceso válida es denegación. La identidad se obtiene de auth.uid() y se comprueba contra el perfil existente.
 
 ## 6. Reglas RLS que no se deben omitir
 
@@ -116,3 +116,7 @@ Las pruebas deben realizarse con cuentas de prueba y JWT de roles distintos en u
 ## 9. Estado
 
 Diseño documental únicamente. No hay migraciones ejecutadas, tablas nuevas, políticas nuevas, buckets, usuarios ni cambios en Supabase. No hay despliegue.
+
+## Contrato de acceso físico de la primera fase
+
+La [propuesta SQL](propuesta-migracion-portal.sql.md) contiene el catálogo por tabla y el modelo GRANT/políticas. No se conceden INSERT/UPDATE/DELETE directos a clientes; las escrituras se realizan mediante comandos transaccionales específicos, con validación de columnas permitidas, ámbito, actor y auditoría. Cuando se habilite un UPDATE directo futuro, exigirá GRANT por columnas, SELECT, USING y WITH CHECK. Las tablas internas de roles/permisos, reglas, candidatos y delegaciones no se publican como CRUD; su consulta se limita a proyecciones autorizadas. En Storage validar bucket exacto, ruta única y estado documental; verificar políticas existentes permisivas (se combinan con OR). No hay descarga inmediata revocable por URL firmada ya emitida: usar TTL corto o descarga autenticada/proxy si se requiere revocación estricta. No hay catálogos de trámites operativos por defecto.

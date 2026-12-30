@@ -33,7 +33,7 @@ Esta inspección fue exclusivamente de lectura: no se ejecutó DDL, no se modifi
 
 ## Autoridad, roles y aprobaciones
 
-La autoridad superior del portal corresponde a Dirección (Cesilia, Juanisel y Celianny), con autoridad final para aprobar todos los asuntos. El usuario ocupa Gerencia, por debajo de Dirección y por encima de los equipos de caja y producción. Gerencia podrá aprobar asuntos operativos dentro de las facultades que Dirección delegue. No se presume que Gerencia tenga autoridad final universal ni acceso automático a datos sensibles.
+La autoridad superior del portal corresponde a Dirección (Cesilia, Juanisel y Celianny), con autoridad institucional final sobre los asuntos configurados, sin presuponer voto individual, mayoría o unanimidad. El usuario ocupa Gerencia, por debajo de Dirección y por encima de los equipos de caja y producción. Gerencia podrá aprobar asuntos operativos dentro de las facultades que Dirección delegue, como decisión final delegada o paso previo según la regla vigente. No puede subdelegar. No se presume que Gerencia tenga autoridad final universal ni acceso automático a datos sensibles.
 
 La matriz se documenta en [`matriz-permisos.md`](./matriz-permisos.md). Los roles de aplicación, la jerarquía organizacional y las facultades de aprobación se mantendrán separados. El esquema deberá permitir reglas configurables por tipo de asunto, equipo y nivel de aprobación, con historial auditable. Los nombres de los perfiles actuales de `public.profiles` no determinan por sí solos quién pertenece a Dirección o Gerencia. El organigrama se definirá en una etapa posterior.
 
@@ -58,7 +58,7 @@ Los salarios, documentos contractuales y evaluaciones tendrán permisos diferenc
 1. Completar la interfaz, tipos de datos y matriz de permisos del portal.
 2. Revisar el esquema real de `profiles` y las funciones de autorización existentes, en modo de solo lectura.
 3. Diseñar las tablas `portal_`, funciones de autorización y políticas RLS según la matriz de permisos.
-4. Preparar las migraciones en el repositorio y revisar pruebas negativas/positivas por rol.
+4. Revisar primero la [propuesta SQL documental](propuesta-migracion-portal.sql.md); crear migraciones ejecutables solo con autorización expresa y revisar pruebas negativas/positivas por rol.
 5. Probar las migraciones y RLS en un entorno seguro autorizado antes de producción.
 6. Implementar el acceso por número de empleado y contraseña con validación de vínculo y estado laboral.
 7. Activar el registro y la administración de expedientes persistentes.
@@ -66,3 +66,7 @@ Los salarios, documentos contractuales y evaluaciones tendrán permisos diferenc
 ## Límites actuales
 
 Hasta que se complete la conexión real, las pantallas operativas utilizan datos de demostración en localStorage del navegador. El directorio y la estructura organizacional, así como la edición del expediente y sus registros de historial, referencias documentales y capacitaciones, no son compartidos entre usuarios ni constituyen expedientes oficiales. La relación de documentos no almacena archivos. No se deben presentar estadísticas, empleados ni acciones de ejemplo como datos reales.
+
+## Precisiones de seguridad
+
+La inspección histórica de perfiles no equivale a aprobación de correspondencias. Los roles del portal se asignan explícitamente. Los permisos sensibles y su ámbito requieren concesión expresa, incluida Dirección; los cambios de autoridad, concesiones y activaciones son operaciones separadas. Ningún solicitante puede votar su propia solicitud, tampoco como delegado. Las cuentas anónimas de Auth, perfiles inactivos, onboarding/cambio de contraseña pendientes y accesos suspendidos o revocados quedan fuera. El significado exacto de los estados laborales se resolverá antes de habilitar acceso real. Usar [pendientes de decisión](pendientes-decision-negocio.md) como registro de acuerdos y [plan de integración](plan-integracion-supabase.md) para la transición.

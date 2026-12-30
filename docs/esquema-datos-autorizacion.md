@@ -45,7 +45,7 @@ Un expediente puede existir sin cuenta de portal. Solo un perfil puede vinculars
 **`portal_employee_documents`**
 - `id`, `employee_id`, `document_type`, `storage_path`, `file_name`, `visibility_class`, `uploaded_at`, `uploaded_by`.
 - Los objetos se guardarán en un bucket privado. La descarga se autoriza en servidor y se limita por categoría documental.
-- Contratos y documentos sensibles requieren `portal.contract_documents.read`; no basta con tener acceso al expediente.
+- Contratos requieren `portal.contract_documents.read`, evaluaciones `portal.evaluations.read`, remuneraciones `portal.salaries.read`; la categoría y ámbito se validan también para metadatos. No basta acceso al expediente.
 
 ### 3.2 Estructura organizacional
 
@@ -68,7 +68,7 @@ Estas tablas permiten construir el organigrama más adelante. La autoridad de ap
 - `permission_code` PK, `description`, `sensitivity`.
 
 **`portal_user_permissions`**
-- `id`, `profile_id`, `permission_code`, `granted_by`, `granted_at`, `expires_at`, `revoked_at`, `revoked_by`, `reason`.
+- `id`, `profile_id`, `permission_code`, `scope_kind`, `scope_department_id`, `scope_employee_id`, `granted_by`, `granted_at`, `expires_at`, `revoked_at`, `revoked_by`, `reason`.
 - Concesiones individuales, explícitas, temporales cuando corresponda y auditables.
 
 Permisos sensibles iniciales:
@@ -77,7 +77,7 @@ Permisos sensibles iniciales:
 - `portal.evaluations.read`
 - `portal.audit.read`
 
-No se otorgan automáticamente a Administración ni a Gerencia.
+No se otorgan automáticamente a ningún rol, incluida Dirección.
 
 ### 3.4 Aprobaciones
 
@@ -86,14 +86,14 @@ No se otorgan automáticamente a Administración ni a Gerencia.
 - Catálogo vacío o con ejemplos no operativos hasta que el negocio defina qué trámites requieren aprobación.
 
 **`portal_approval_rules`**
-- `id`, `approval_type_id`, `version`, `scope_kind` (all, department, team, employee), `scope_department_id` nullable, `scope_employee_id` nullable.
+- `id`, `approval_type_id`, `version`, `scope_kind` (all, department, employee; team diferido), `scope_department_id` nullable, `scope_employee_id` nullable.
 - `management_can_approve` boolean.
 - `direction_final_required` boolean.
-- `minimum_approvals`, `active_from`, `active_until`, `active`, `created_by`.
+- `stage_config` versionado (modalidad, umbral, candidatos, rechazo, abstención, plazo, devolución), `active_from`, `active_until`, `active`, `created_by`; no hay umbral operativo por defecto.
 - La regla aplicable se copia como snapshot a la solicitud para que un cambio futuro no reescriba una aprobación pasada.
 
 **`portal_approval_delegations`**
-- `id`, `delegator_profile_id`, `delegate_profile_id`, `approval_type_id`, `scope_kind`, `scope_department_id` nullable, `scope_employee_id` nullable.
+- `id`, `delegator_profile_id`, `delegate_profile_id`, `approval_type_id`, `scope_kind` (all, department, employee; team diferido), `scope_department_id` nullable, `scope_employee_id` nullable.
 - `valid_from`, `valid_until`, `granted_at`, `revoked_at`, `revoked_by`, `reason`.
 - Dirección puede conceder y revocar facultades específicas a Gerencia. No se infiere una delegación por el rol de gerente.
 - El sistema impide que una delegación amplíe la autoridad del delegante, y registra quién la concedió.
@@ -101,20 +101,24 @@ No se otorgan automáticamente a Administración ni a Gerencia.
 **`portal_approval_requests`**
 - `id`, `request_number` UNIQUE, `approval_type_id`, `requested_by`, `employee_id` nullable, `department_id` nullable.
 - `payload` JSONB con datos de la solicitud no sensibles o con acceso restringido por tipo.
-- `status` (draft, pending_management, pending_direction, approved, rejected, cancelled).
-- `rule_snapshot` JSONB, `submitted_at`, `resolved_at`, `created_at`.
+- `status` (draft, pending_management, pending_direction, approved, rejected, returned, cancelled).
+- `rule_id` FK, `rule_snapshot` JSONB, `previous_request_id`, `revision`, `submitted_at`, `resolved_at`, `created_at`, `updated_at`; regla nula solo antes del envío.
 - El solicitante no puede alterar una solicitud enviada; las correcciones se registran como nueva versión o nueva solicitud vinculada.
 
 **`portal_approval_steps`**
 - `id`, `request_id`, `step_number`, `authority_level` (management, direction), `assigned_to` nullable cuando el paso corresponda a un grupo autorizado.
-- `decision` (pending, approved, rejected, returned), `decided_by`, `decided_at`, `comment`.
+- `required_approvals`, `decision` (waiting, pending, approved, rejected, returned, cancelled), `resolved_at`; no existe `decided_by` único en una etapa colectiva.
 - Restricción única por solicitud y número de paso. Las decisiones emitidas son inmutables; una corrección requiere evento posterior.
+
+**`portal_approval_step_assignees` (entidad técnica adicional propuesta):** `step_id`, `voter_profile_id`, `delegation_id` nullable. Congela candidatos distintos, FKs y denominador; no concede autoridad por sí misma.
+
+**`portal_approval_step_votes`:** `id`, `step_id`, `voter_profile_id`, `decision`, `comment`, `voted_at`, `delegation_id` nullable. FK al elector de etapa; UNIQUE (step_id, voter_profile_id); append-only. El voto de abstención solo se acepta si el trámite aprobado lo permite.
 
 Reglas de negocio:
 1. Dirección conserva la autoridad institucional superior: puede aprobar cualquier asunto y conceder, limitar o revocar delegaciones.
 2. Una delegación puede permitir que Gerencia cierre una decisión operativa dentro del tipo y alcance concedidos. Cuando la regla exija validación expresa de Dirección, la aprobación de Gerencia será un paso previo y la solicitud continuará a Dirección.
 3. Ninguna persona aprueba su propia solicitud.
-4. Las personas autorizadas de Dirección pueden resolver cualquier paso reservado a Dirección; no se fija un orden interno entre Cesilia, Juanisel y Celianny ni se asume que las tres deban aprobar conjuntamente.
+4. Solo los electores elegibles asignados de Dirección pueden votar en un paso reservado; la resolución depende de la regla congelada, no de un voto individual implícito.
 5. La delegación debe estar vigente al momento de la decisión y cubrir el tipo y alcance de la solicitud.
 6. No se permite que una delegación concedida a Gerencia sea subdelegada.
 7. Rechazo, devolución, cancelación y aprobación registran actor, fecha, comentario y etapa.
@@ -124,9 +128,9 @@ Los tipos de solicitud, topes monetarios, condiciones y procesos concretos queda
 ### 3.5 Auditoría
 
 **`portal_audit_log`**
-- `id`, `actor_profile_id`, `action`, `entity_type`, `entity_id`, `occurred_at`, `metadata` JSONB.
+- `id`, `actor_profile_id`, `action`, `entity_type`, `entity_id`, `occurred_at`, `before_state`, `after_state`, `context`, `metadata` JSONB (proyecciones mínimas redactadas, no copias de datos sensibles).
 - Sin contraseñas, tokens, claves ni contenido de documentos.
-- Solo inserción desde funciones/operaciones controladas; lectura limitada a Dirección y personas con `portal.audit.read`.
+- Solo inserción desde funciones/operaciones controladas; lectura limitada a quienes tengan `portal.audit.read` explícito vigente, también Dirección.
 
 ## 4. Relaciones principales
 
@@ -137,6 +141,7 @@ Los tipos de solicitud, topes monetarios, condiciones y procesos concretos queda
 - `portal_user_roles.profile_id` y `portal_user_permissions.profile_id` → `public.profiles.id`.
 - `portal_approval_rules.approval_type_id`, `portal_approval_delegations.approval_type_id`, `portal_approval_requests.approval_type_id` → `portal_approval_types.id`.
 - `portal_approval_steps.request_id` → `portal_approval_requests.id`.
+- `portal_approval_step_assignees.step_id` → `portal_approval_steps.id`; cada voto referencia un elector asignado por FK compuesta.
 - `portal_approval_step_votes.step_id` → `portal_approval_steps.id`.
 
 ## 5. Funciones de autorización previstas
@@ -161,7 +166,7 @@ Las funciones no confiarán en `user_metadata`, `app_metadata` enviado por el cl
 - Gerencia: acceso operativo de acuerdo con rol y permisos concedidos; las facultades de aprobación se verifican aparte.
 - Administración: gestión de expedientes y estructura conforme a matriz, sin acceso implícito a categorías sensibles.
 - Dirección: autoridad y acceso institucional según asignación explícita de sus perfiles.
-- Solicitudes: el solicitante puede consultar las propias; cada aprobador ve las que puede resolver; Dirección puede consultar todas las solicitudes sujetas a aprobación.
+- Solicitudes: el solicitante puede consultar las propias; cada aprobador ve las que puede resolver; Dirección consulta solo metadatos de solicitudes autorizadas según función y ámbito; el acceso a payload sensible exige permiso específico.
 - Pasos: lectura según solicitud y autoridad; escritura solo mediante función/endpoint que valide transición y actor.
 - Catálogos de reglas y delegaciones: escritura restringida a Dirección; lectura operativa solo de reglas necesarias.
 - Auditoría: sin UPDATE/DELETE para usuarios de aplicación.
@@ -197,7 +202,7 @@ Las pruebas deben ejecutarse con usuarios de prueba y JWT de cada rol en un proy
 2. Confirmar los perfiles Auth concretos que corresponden a Dirección y Gerencia, sin compartir credenciales.
 3. Definir tipos reales de aprobación y límites de delegación.
 4. Definir organigrama y asignaciones de supervisión en una etapa aparte.
-5. Convertir el diseño en migraciones SQL revisables, con rollback cuando sea viable.
+5. Revisar la propuesta SQL en Markdown; convertirla en migraciones ejecutables solo tras autorización y con rollback cuando sea viable.
 6. Probar migraciones, funciones, RLS y Storage en entorno de desarrollo autorizado.
 7. Solo tras autorización expresa, planificar aplicación en el proyecto Supabase existente.
 
@@ -209,3 +214,7 @@ Las pruebas deben ejecutarse con usuarios de prueba y JWT de cada rol en un proy
 - No se despliega la aplicación.
 - No se define el organigrama ni se asignan empleados reales.
 - No se habilitan categorías concretas de aprobación hasta conocer los procesos reales.
+
+## Aclaraciones de implementación
+
+En primera fase solo se proponen alcances `all`, `department`, `employee`; `team` requiere entidad/relación validada con el organigrama y permanece deshabilitado (no equiparar equipo con departamento). El ámbito de empleado y departamento se deriva de registros de BD; no confiar en valores del cliente. El expediente base contiene solo columnas no restringidas; salarios, evaluaciones estructuradas y PII adicional no se incluyen en la primera fase. Clasificar también metadatos e historial/documentos; la RLS de filas no oculta columnas. La [propuesta SQL](propuesta-migracion-portal.sql.md) establece restricciones físicas propuestas; los catálogos y decisiones pendientes son bloqueos, no valores productivos.

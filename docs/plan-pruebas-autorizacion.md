@@ -10,7 +10,7 @@ Demostrar que la autorización se aplica en PostgreSQL/servidor y no depende de 
 
 - Proyecto Supabase de desarrollo separado de producción, autorizado expresamente.
 - Perfiles y cuentas Auth sintéticos; nunca usar cuentas ni expedientes reales.
-- Fixtures reproducibles para Dirección, Gerencia, Administración, dos supervisores, dos colaboradores, caja y producción.
+- Fixtures reproducibles para Dirección, Gerencia, Administración, tres integrantes sintéticos de Dirección, dos supervisores, dos colaboradores, caja y producción. Incluir perfiles con roles legacy admin/manager sin concesión portal.
 - Al menos dos departamentos y dos equipos ficticios para comprobar límites de alcance.
 - JWT de cada identidad de prueba, emitidos por Auth; no falsificar claims de rol desde el cliente.
 - Datos de documentos ficticios y bucket privado de prueba.
@@ -24,6 +24,9 @@ Si no existe un proyecto de desarrollo autorizado, las pruebas se limitan a revi
 |---|---|---|
 | direction_a | Dirección vigente | Autoridad institucional |
 | direction_b | Dirección vigente | Validar múltiples miembros de Dirección |
+| direction_c | Dirección vigente | Mayoría/unanimidad en fixtures, no regla productiva |
+| legacy_admin | admin existente sin rol portal | Denegación por defecto |
+| legacy_manager | manager existente sin rol portal | Denegación por defecto |
 | management | Gerencia vigente | Facultades delegadas |
 | administration | Administración vigente, sin permisos sensibles | Separación de funciones |
 | supervisor_a | Supervisor del equipo A | Alcance de supervisión |
@@ -75,11 +78,11 @@ No crear usuarios reales ni asignar estos perfiles a personas por coincidencia d
 - [ ] Una etapa asignada a grupo solo admite perfiles elegibles de ese grupo.
 - [ ] No se admiten dos votos del mismo perfil en una misma etapa.
 - [ ] Dos miembros distintos de Dirección pueden emitir votos separados si la regla futura lo requiere.
-- [ ] El quorum no se alcanza contando votos duplicados, revocados o de personas no elegibles.
+- [ ] El quórum no se alcanza contando votos duplicados, de personas no elegibles o nuevos votos con delegación revocada. La política sobre votos válidos anteriores a una revocación queda pendiente; probar la opción que se apruebe.
 - [ ] Dos decisiones concurrentes no pueden aprobar dos veces ni saltarse una etapa.
 - [ ] El rechazo, devolución y quorum siguen la regla versionada de la solicitud.
 - [ ] Una modificación posterior de la regla no cambia retroactivamente el snapshot de una solicitud enviada.
-- [ ] El solicitante no puede editar payload, tipo, alcance ni aprobadores después de enviar.
+- [ ] El solicitante no puede editar payload, tipo, alcance ni aprobadores después de enviar. El elector congelado no se modifica silenciosamente; cambios requieren nueva revisión/política aprobada.
 
 ### Storage y documentos
 - [ ] El bucket no permite lectura pública.
@@ -135,3 +138,28 @@ Cualquier fallo crítico bloquea el despliegue y requiere corregir el diseño o 
 ## 8. Estado
 
 Plan de pruebas documentado. No se han creado usuarios, fixtures, migraciones ni pruebas ejecutables. No se ha realizado ninguna operación en Supabase.
+
+## 9. Casos adicionales de aceptación (no ejecutados)
+
+| ID | Operación directa con fixtures | Resultado verificable |
+|---|---|---|
+| A01 | JWT válido de legacy_admin/manager sin asignación portal, Auth anónimo, must_change_password o onboarding pendiente | Cero filas privadas, ningún comando ni URL; sin cambios de base |
+| A02 | Caja/Producción como colaborador, otro expediente, manipulación de área | Solo datos propios autorizados; cero filas ajenas; voto denegado |
+| A03 | Administración edita campos operativos pero intenta asignarse dirección/permiso salarial | Edición permitida solo en alcance habilitado; asignación rechazada; auditoría de edición |
+| A04 | Dirección/Gerencia/Administración sin los cuatro permisos sensibles; conceder solo uno a fixture | Denegar las otras tres categorías; comprobar metadata, joins, vistas y exports. Probar alcance distinto y revocación |
+| A05 | Regla incompleta, ambigua, sin candidato o quórum imposible | No se envía ni crea paso pendiente; transacción revertida |
+| A06 | Dos votos simultáneos del mismo perfil y dos distintos al alcanzar umbral | Único voto por perfil; una resolución y una transición; sin doble auditoría de éxito |
+| A07 | Solicitante también elector o delegado; elector ajeno, rol retirado, delegante inactivo | Voto denegado incluso si se altera actor; ningún cambio |
+| A08 | Dos reglas solapadas; concurrente publicación/creación; modificación de configuración enviada | No elegir arbitrariamente; snapshot/elección inmutables; reglas no activas no operan |
+| A09 | Alcance all/department/employee con FKs incompatibles, cambio de departamento o de supervisor | CHECK rechaza combinaciones inválidas; no ampliar acceso por datos enviados; política de cambio de alcance aprobada |
+| A10 | Roles/permisos revocados con JWT aún válido y sesiones simultáneas | Acceso denegado en petición posterior; verificar getClaims/getUser y consulta viva de BD |
+| A11 | Archivo privado conocido, metadata de otro documento, upload con ruta/bucket ajeno, overwrite, link expirada | Denegación; sin objeto nuevo/sobrescrito; autorización en bucket exacto; validar políticas preexistentes |
+| A12 | Usuario con URL firmada emitida antes de revocar | No se emite otra; URL previa puede seguir viva hasta TTL; si revocación inmediata requerida, usar descarga autenticada y comprobarla |
+| A13 | INSERT/UPDATE/DELETE desde REST sobre roles, reglas, pasos, electores, votos y auditoría; RPC con valores falsos | Denegados; recuento y estados sin cambio; no se filtran datos mediante errores |
+| A14 | Fallo entre voto y auditoría; operaciones concurrentes revocación/voto | Todo o nada; orden de serialización definido; ningún éxito sin traza redactada |
+| A15 | Reglas sintéticas individual, mayoría, unanimidad, umbral y opciones pendientes | Solo la variante explícitamente configurada produce resultado; no activar trámites reales hasta decisión |
+| A16 | Inyección en campos texto/URL/JSON, datos locales corruptos, navegación sin sesión, teclado/móvil | Validación servidor y DB; errores sin secretos; sesión obligatoria en rutas privadas; UI no autoriza |
+| A17 | Inspección de grants efectivos y acceso anónimo a funciones privadas, propietarios y search_path | Sin ejecución pública ni grants amplios; helpers no aceptan identidad del cliente; RLS habilitada en todas las tablas portal |
+| A18 | Rollback en base desechable (con y sin fixtures), verificación de objetos ajenos | Orden inverso correcto; respaldo y restauración de datos; no toca Gestión ni schemas compartidos |
+
+Evidencia por prueba: ID, SHA, versión SQL, fixture (sin JWT), petición/operación sanitizada, filas antes/después, status, resultado y traza. Cero fallos críticos, cero operaciones indebidas y cero fugas son condición de aceptación. No ejecutar hasta disponer de autorización y entorno aislado.

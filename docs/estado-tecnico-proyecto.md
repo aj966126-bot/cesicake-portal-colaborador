@@ -1,0 +1,63 @@
+# Estado técnico — revisión del 30/12/2026
+
+## Alcance
+
+Repositorio aj966126-bot/cesicake-portal-colaborador, rama feature/portal-base. Base inspeccionada 8f5575f5719d9b4b70e6c179434fa2ecb83bbcb6 (padre 91162dca180788f622d58e8a29044ee9d543a646). Cambios previstos exclusivamente README/docs. No se modifica código, workflow, dependencias, datos, Supabase, Storage, Vercel, Gestión ni main. El portal sigue en modo demostración; no se declara apto para operar.
+
+GitHub devuelve visibilidad **public**; revisar si es intencional. No almacenar datos reales, credenciales, listados de empleados ni evidencias privadas en GitHub. CI contiene únicamente install, typecheck, lint, build (sin deploy). Consulta de proyectos Vercel por repo en las cuentas/equipo accesibles no devolvió vínculos; no se hizo ningún despliegue ni cambio de infraestructura.
+
+## CI real de la base
+
+| SHA | Ejecución | Conclusión | Instalación / TypeScript / ESLint / Build |
+|---|---|---|---|
+| 8f5575f5719d9b4b70e6c179434fa2ecb83bbcb6 | [52647745765](https://github.com/aj966126-bot/cesicake-portal-colaborador/actions/runs/52647745765) | completed / success | success / success / success / success |
+| 91162dca180788f622d58e8a29044ee9d543a646 | [52647728814](https://github.com/aj966126-bot/cesicake-portal-colaborador/actions/runs/52647728814) | completed / success | success / success / success / success |
+
+Se revisaron los 15 últimos runs de feature/portal-base (todos completed/success al consultar). Job verify 162925171547 de la base: npm install reporta 320 paquetes y cinco vulnerabilidades (2 low, 2 high, 1 critical), ESLint 9.25.0 no soportado, deprecación punycode/Node 20 de actions/checkout@v4 y actions/setup-node@v4, aviso sin cache build. No errores de compilación ni pasos de verificación fallidos u omitidos en los dos runs objetivo. El workflow usa Node 22 y npm install; no hay npm audit con fallo obligatorio, lockfile, suite de autorización ni PostgreSQL real. Recomendación: workflow de dependencia reproducible con npm ci y lockfile tras revisar ambiente Node/actions, audit gate y pruebas en tarea separada.
+
+Copia temporal reconstruida a partir de blobs de la base; lockfile resuelto solo localmente, Node 24.24.0/npm 11.21.3. npm ci, npm run typecheck, npm run lint y NEXT_TELEMETRY_DISABLED=1 npm run build terminaron con éxito. Aviso webpack de serialización de strings grandes; no error. Arranque ligado a 127.0.0.1, sin variables Supabase; GET /, /login, /gestion-personal, /gestion-personal/not-found, /organizacion, /organigrama, /capacitaciones, /comunicados, /documentos, /reconocimientos, /actividades respondieron 200. Esto confirma rutas disponibles, no autorización/CRUD ni interacción completa.
+
+## Dependencias: auditoría aislada (sin cambio Git)
+
+npm install --package-lock-only --ignore-scripts y npm audit --json, con package.json exacto, reproducen 5 hallazgos. Sin lockfile en el repositorio no es posible afirmar árbol idéntico al de CI; número y severidades coinciden. Hallazgos de npm (no son prueba de explotación en este portal):
+
+| Paquete resuelto | Severidad | Origen | Solución candidata |
+|---|---|---|---|
+| next 15.5.9 | crítica | directa; avisos múltiples sobre Server Components, middleware, optimizador/cache, más transitivas, p. ej. [GHSA-h25m-26qc-wcjf](https://github.com/advisories/GHSA-h25m-26qc-wcjf), [GHSA-492v-c6pp-mqqv](https://github.com/advisories/GHSA-492v-c6pp-mqqv), [GHSA-2464-fhr4-w9xw](https://github.com/advisories/GHSA-2464-fhr4-w9xw) | Next 15.5.31, mantener mayor 15 |
+| sharp 0.34.5 | alta | transitive Next, bibliotecas nativas; [GHSA-f88m-g3jw-g9cj](https://github.com/advisories/GHSA-f88m-g3jw-g9cj) / [GHSA-wq5f-xc86-pv6w](https://github.com/advisories/GHSA-wq5f-xc86-pv6w) | se resolvió 0.35.6 con Next 15.5.31 |
+| postcss 8.4.31 | alta | transitiva Next, exposición/lectura no autorizada de archivos y CSS; [GHSA-6g55-p6wh-862q](https://github.com/advisories/GHSA-6g55-p6wh-862q), [GHSA-fxqj-rqcc-2cmp](https://github.com/advisories/GHSA-fxqj-rqcc-2cmp), [GHSA-r28c-9q8g-f849](https://github.com/advisories/GHSA-r28c-9q8g-f849) | override específico next.postcss 8.5.35, pendiente revisión y regresión |
+| eslint 9.25.0 | baja | directa, arrastra plugin-kit | 9.39.5 |
+| @eslint/plugin-kit 0.2.8 | baja | transitiva eslint, ReDoS en analizador de comentarios [GHSA-xffm-g5w8-qvg7](https://github.com/advisories/GHSA-xffm-g5w8-qvg7) | resuelve 0.4.1 con ESLint 9.39.5 |
+
+Experimento aislado: pin next y eslint-config-next 15.5.31, eslint 9.39.5 (sin modificar React ni Supabase) deja 2 hallazgos (1 moderado next vía PostCSS, 1 alto postcss). npm recomendaba salto mayor Next 16.5.3; no se aplicó. Alternativa estrictamente acotada, agregar override de npm `"overrides": {"next": {"postcss": "8.5.35"}}` en copia temporal: npm audit reportó **0** vulnerabilidades conocidas (incluidas dev), npm ci, TypeScript, ESLint y build Next 15.5.31 correctos. No garantiza ausencia de vulnerabilidades futuras o compatibilidad completa. Validar en Node 22/CI, pruebas SSR/RLS y regresiones visuales, revisar compatibilidad del override y avisos upstream; si se elige, commit separado de package.json y package-lock.json, npm ci y audit (sin npm audit fix --force). No se guardó cambio de dependencias ahora.
+
+## Auditoría documental: hallazgos y resolución
+
+- Matriz anterior concedía lectura sensible automática a Dirección y acceso propio ambiguo. Ahora las cuatro categorías exigen permiso explícito vigente y ámbito.
+- Modelo autorizaba excepción futura de autoaprobación; removida sin excepciones. No inferir funciones de aprobación por Administración, Caja/Producción ni roles legacy.
+- Esquema antiguo aún contenía decided_by único y mínimos default; se alinea con votos por etapa y regla configurada. Propuesta de electores congelados adicional justificada por FK, unicidad y quórum estable.
+- Alcance team no tenía FK/estructura aprobada; deshabilitado, no equiparado a departamento. Reglas ambiguas/incompletas no se activan. 
+- RLS no protege columnas ni login por sí sola. Estrategia conservadora: campos mínimos, escrituras por comandos controlados, grants mínimos, vistas invoker si aplican, documentos privados clasificados y auditoría redactada. Los módulos sensibles estructurados e institucionales requieren su propio diseño posterior.
+- Todas las dudas de negocio están registradas en pendientes-decision-negocio.md; ninguna se toma como resuelta automáticamente.
+
+## Revisión de UX y accesibilidad (código, HTTP y Chromium local)
+
+- Identidad visual en globals.css: --cesi #75254a, --cake #e66c9a, superficie #fff. Grid adapta a 1050/900/850/700/600 px según módulo; navegación horizontal desplazable en móvil. No se certifica ausencia de overflow solo por media queries.
+- Contraste calculado con fondo blanco: #75254a ≈ 9.91:1; #e66c9a ≈ 3.01:1, #aaa1a9 ≈ 2.51:1, #938a92 ≈ 3.34:1. Para texto pequeño (eyebrow, breadcrumbs, pie y detalles), ajustar tonos de texto a mínimo 4.5:1; conservar rosa como acento. 
+- Dashboard muestra cifras — y estado de configuración; login disabled. No hay login real ni guard de rutas; middleware solo refresca claims si hay config. No se debe habilitar hasta autorización real.
+- Formularios con labels y required; filtros tienen algunos aria-label; avisos usan role=status. En revisión posterior: validación de negocio servidor, mensajes por campo, aria-expanded/aria-pressed/aria-current, estados de loading/error/empty/403, foco visible, anuncios accesibles, navegación teclado y confirmaciones con foco gestionado; revisar enlaces y tablas en móvil, y patrones de modales.
+- Fichas/expedientes y módulos operativos locales, documentos sin upload y audiencia informativa. En historial el demo permite eliminar eventos, pero el modelo real exige append-only; carnet de demo imprimible y no credencial. No migrar registros locales sin validación/consentimiento.
+- Render local con Chromium/Playwright (binario local temporal): 11 rutas × anchos 1440, 768 y 375 px; 33 respuestas 200, sin excepciones pageerror durante navegación. Login deshabilitado en los tres tamaños; primer y segundo Tab enfocan código y contraseña. Capturas inspeccionadas de dashboard escritorio/móvil y gestión de personal móvil.
+- **Defecto responsive confirmado:** dashboard / a 375 px genera scrollWidth 1186 px (más de 3 veces el viewport); CSS de grid/nav requiere limitar min-width del grid item/sidebar y confinar scroll a navegación. A 768 y 1440 no excede viewport. Las otras diez rutas de prueba no excedieron ancho de página a 375; tabla de personal tiene recorte interno horizontal y texto del estado vacío fuera de vista inicial. Proponer estado vacío fuera de tabla ancha y alternativa tarjetas/scroll explícito. No se corrigió CSS en este commit documental; probar después con datos y distintos viewports.
+- Prueba funcional aislada: abrir formulario, agregar expediente sintético, buscar no coincidencia y coincidencia, abrir carnet demo y recargar conservando registro local: aprobado. No imprimió ni creó archivo real; se limpió localStorage del contexto temporal. No se probó cada flujo CRUD, diálogos de confirmación ni accesibilidad integral. No se rediseñó interfaz ni se añadió funcionalidad.
+
+## Comprobaciones de documentación
+
+Verificación estática de los 12 Markdown: enlaces relativos, delimitadores de bloques de código, 17 definiciones de tabla únicas (16 solicitadas + electores), ausencia de archivos .sql. Los seis fragmentos SQL fueron analizados sintácticamente con parser PostgreSQL (18, 9, 22, 4, 2, 9 sentencias; los comentarios de ejemplo no se ejecutan). No se ejecutó ni una consulta SQL; parseo no prueba semántica, FKs, permisos, funciones, concurrencia, RLS o rollback. Es una propuesta pendiente de implementar y validar.
+
+## Próximos pasos
+
+1. Revisar propuesta y confirmar decisiones de Dirección. Priorizar corrección de dependencias con commit separado y CI Node 22, lockfile y audit.
+2. Autorizar un entorno de desarrollo aislado (local si procede, sin segunda suscripción automática); convertir diseño a migraciones y comandos solo entonces.
+3. Ejecutar plan de pruebas con perfiles sintéticos, revisión de seguridad/Storage y rollback. No declarar aptitud por CI.
+4. Integrar SSR, autorización y persistencia gradualmente según plan; revisar UX renderizada/móvil. Producción, despliegue y main continúan fuera de alcance.
