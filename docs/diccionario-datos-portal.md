@@ -137,11 +137,20 @@
 ### portal_approval_steps
 - id uuid PK; request_id uuid NOT NULL FK portal_approval_requests(id).
 - step_number smallint NOT NULL; authority_level text NOT NULL: management o direction.
-- assigned_to uuid nullable FK public.profiles(id).
+- assigned_to uuid nullable FK public.profiles(id); NULL significa grupo de autoridades elegibles, no acceso público.
+- required_approvals smallint NOT NULL DEFAULT 1.
 - decision text NOT NULL: pending, approved, rejected, returned.
-- decided_by uuid nullable FK public.profiles(id); decided_at timestamptz nullable; comment text nullable.
-- UNIQUE (request_id, step_number); índices (assigned_to, decision), (request_id, step_number).
-- Reglas: no permitir UPDATE directo desde cliente; cada decisión conserva actor/fecha; impedir que requested_by = decided_by. Si se exige quorum, el diseño deberá permitir varias respuestas por etapa en vez de sobrescribir una decisión compartida.
+- resolved_at timestamptz nullable.
+- UNIQUE (request_id, step_number); CHECK required_approvals >= 1.
+- Índices (assigned_to, decision), (request_id, step_number).
+- Reglas: no permitir UPDATE directo desde cliente; el estado se calcula desde los votos válidos. No usar un único decided_by cuando la etapa pueda requerir varias personas.
+
+### portal_approval_step_votes
+- id uuid PK; step_id uuid NOT NULL FK portal_approval_steps(id); voter_profile_id uuid NOT NULL FK public.profiles(id).
+- decision text NOT NULL: approved, rejected, returned.
+- comment text nullable; voted_at timestamptz NOT NULL.
+- UNIQUE (step_id, voter_profile_id); índices (voter_profile_id, voted_at DESC), (step_id, decision).
+- Reglas: append-only; un voto por persona y etapa; el servidor valida autoridad vigente, elegibilidad, alcance, delegación, no autoaprobación y etapa pendiente. No permitir voto duplicado ni voto de alguien que no pertenece al grupo autorizado. La política de rechazo y quorum se definirá por tipo de trámite antes de implementar.
 
 ## 5. Auditoría
 
@@ -155,7 +164,7 @@
 ## 6. Decisiones técnicas que deben cerrarse antes de DDL
 
 1. Definir catálogos finales de employment_type, employment_status, document_type, visibility_class y estados de solicitudes.
-2. Decidir si Dirección aprueba por una persona autorizada, por varias o por quorum. El campo minimum_approvals por sí solo no define cómo se registran votos múltiples.
+2. Decidir si Dirección aprueba por una persona autorizada, por varias o por quorum, y si un rechazo individual detiene la etapa. El modelo de votos permite representar las alternativas sin asumir una regla.
 3. Definir el comportamiento de Gerencia: aprobación final delegada o visto bueno previo a Dirección, por tipo de asunto.
 4. Definir estrategia de número de empleado y número de solicitud, incluyendo concurrencia y formato.
 5. Resolver solapamiento/prioridad entre reglas de aprobación y delegaciones.
