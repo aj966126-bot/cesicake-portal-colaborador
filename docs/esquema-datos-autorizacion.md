@@ -137,6 +137,7 @@ Los tipos de solicitud, topes monetarios, condiciones y procesos concretos queda
 - `portal_user_roles.profile_id` y `portal_user_permissions.profile_id` → `public.profiles.id`.
 - `portal_approval_rules.approval_type_id`, `portal_approval_delegations.approval_type_id`, `portal_approval_requests.approval_type_id` → `portal_approval_types.id`.
 - `portal_approval_steps.request_id` → `portal_approval_requests.id`.
+- `portal_approval_step_votes.step_id` → `portal_approval_steps.id`.
 
 ## 5. Funciones de autorización previstas
 
