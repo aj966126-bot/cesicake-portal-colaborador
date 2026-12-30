@@ -1,6 +1,48 @@
 # Estado técnico — revisión del 30/12/2026
 
-## Alcance
+## Actualización de seguridad de dependencias — 30/12/2026
+
+**Alcance de esta etapa:** rama `feature/portal-base`, base `4b7d11a870d9a62476d40855be70e1e06b6cd163` verificada en GitHub; CI base [52841070697](https://github.com/aj966126-bot/cesicake-portal-colaborador/actions/runs/52841070697), concluida correctamente. Solo se actualizan `package.json`, se incorpora `package-lock.json` (no existía en la rama) y se añade esta evidencia. Se conserva como histórico la revisión documental anterior. No se modifica código, funcionalidad, diseño, arquitectura, workflow, Gestión, Supabase, Auth, Storage, RLS, datos o migraciones. No se despliega ni se fusiona.
+
+### Auditoría reproducida y resolución
+
+Se reconstruyó una copia de la base con blobs verificados por SHA. El manifiesto original se resolvió en un lock temporal mediante `npm install --package-lock-only --ignore-scripts`, y `npm audit --json` devolvió exit 1: **5 paquetes afectados (1 crítica, 2 altas, 2 bajas)**. La ausencia de lock versionado en la base impide garantizar que el árbol reconstruido sea idéntico al de una instalación histórica; sí reproduce los paquetes/severidades informados. Estos recuentos son entradas afectadas del informe npm, no necesariamente cinco avisos independientes.
+
+| Dependencia | Anterior resuelta / manifiesto | Nueva resuelta / manifiesto | Nivel inicial | Origen / decisión |
+|---|---|---|---|---|
+| next | 15.5.9 | 15.5.31 | Crítica | Directa; se conserva Next 15. Corrige avisos propios sobre middleware, RSC y optimización de imágenes, entre otros; p. ej. [GHSA-2464-fhr4-w9xw](https://github.com/advisories/GHSA-2464-fhr4-w9xw), [GHSA-492v-c6pp-mqqv](https://github.com/advisories/GHSA-492v-c6pp-mqqv). |
+| eslint | 9.25.0 | 9.39.5 | Baja | Directa; el hallazgo se propaga desde plugin-kit. |
+| eslint-config-next | ^15.5.9 (15.5.31 resuelta) | 15.5.31 (15.5.31 resuelta) | — | Solo se fija el rango al parche ya resuelto y alineado con Next. |
+| postcss | 8.4.31 | 8.5.23 | Alta | Transitiva de Next; override acotado exclusivamente a `next.postcss`. |
+| sharp | 0.34.5 | 0.35.6 | Alta | Transitiva opcional de Next, se resuelve por su rango actualizado; sin dependencia directa/override adicional. |
+| @eslint/plugin-kit | 0.2.8 | 0.4.1 | Baja | Transitiva de ESLint, resuelta por su nuevo rango; sin override. |
+
+Prueba intermedia Node.js 22.24.0/npm 10.9.11: Next 15.5.31 + ESLint 9.39.5 reduce el audit a dos entradas (1 alta PostCSS + 1 moderada Next por PostCSS). Next todavía declara PostCSS exactamente 8.4.31; npm proponía cambiar a Next 16.5.3, lo cual se descarta por ser salto mayor e innecesario. El aviso [GHSA-fxqj-rqcc-2cmp](https://github.com/advisories/GHSA-fxqj-rqcc-2cmp) fija el primer parche libre del rango afectado (<=8.5.22) en 8.5.23; [GHSA-r28c-9q8g-f849](https://github.com/advisories/GHSA-r28c-9q8g-f849) está corregido desde 8.5.18. Por tanto se seleccionó **8.5.23**, mínima versión que cubre los avisos iniciales, en vez del 8.5.35 del experimento anterior. `"overrides": {"next": {"postcss": "8.5.23"}}`. El override sustituye el pin exacto del proveedor, por lo que la compatibilidad se verifica mediante pruebas del proyecto, no se presume garantía upstream; reevaluar cuando Next integre el parche.
+
+Se verificó metadata de npm: Next 15.5.31 admite React/React DOM ^19.0.0 y Node >=20 (entre otras versiones); ESLint 9.39.5 admite Node >=21.1.0 y su plugin-kit ^0.4.1; eslint-config-next 15.5.31 admite ESLint ^9.0.0 y TS >=3.3.1. Next declara Sharp ^0.34.3 || ^0.35.5; resolución fresca 0.35.6 (Node >=20.9.0), fuera de los rangos de [GHSA-wq5f-xc86-pv6w](https://github.com/advisories/GHSA-wq5f-xc86-pv6w), [GHSA-f88m-g3jw-g9cj](https://github.com/advisories/GHSA-f88m-g3jw-g9cj) y [GHSA-rgj7-g3m4-5g8c](https://github.com/advisories/GHSA-rgj7-g3m4-5g8c). Plugin-kit 0.4.1 queda fuera del rango <0.3.4 de [GHSA-xffm-g5w8-qvg7](https://github.com/advisories/GHSA-xffm-g5w8-qvg7). PostCSS 8.5.23 acepta Node >=14. Después de resolver se comprobó el árbol efectivo, no solo los rangos declarados.
+
+React y React DOM siguen en 19.1.0, @supabase/ssr en 0.7.0, @supabase/supabase-js en 2.90.0; las versiones resueltas de todos los paquetes @supabase/*, TypeScript 5.8.3, iconos, tipos y demás dependencias directas no cambiaron frente a la resolución de base. El diff de las versiones resueltas se limita a Next/@next, ESLint/@eslint y Sharp/@img, más PostCSS; se agregan únicamente dos variantes opcionales de Sharp. Sin `npm audit fix --force`, sin eliminación de paquetes directos, sin cambios generales.
+
+### Validación limpia final (Node 22.24.0 / npm 10.9.11)
+
+Se generó y conserva package-lock.json v3 con integridades y resolved de registry.npmjs.org. npm ci instaló 326 paquetes; las 46 variantes opcionales de otras plataformas omitidas son esperadas. Se verificaron las versiones de todos los paquetes instalados contra el lockfile y los requisitos Node; cero desajustes. npm ls --all devolvió exit 0 sin conflictos; los hashes de package.json y package-lock.json se mantuvieron idénticos antes/después de la validación.
+
+| Comprobación | Resultado |
+|---|---|
+| npm ci | 0 (correcta) |
+| npm audit / npm audit --json | 0; cero vulnerabilidades (0 críticas, 0 altas, 0 moderadas, 0 bajas, 0 info), incluidas dependencias de desarrollo |
+| npx tsc --noEmit | 0 (correcta) |
+| npm run lint | 0 (correcta) |
+| npm run build | 0 (correcta; 13/13 páginas estáticas generadas) |
+| npm ls --all / versiones y engines frente a lock | 0; sin conflictos ni desajustes |
+| Smoke Sharp y PostCSS | correcto: resize PNG 2x2 a 1x1 en memoria, Sharp 0.35.6/libvips 8.18.8; parseo CSS simple correcto |
+| Smoke HTTP local | 11/11 rutas responden 200 en loopback; sin credenciales ni datos reales, sin despliegue |
+
+Resultado: los cinco hallazgos reproducidos se resuelven, sin nuevas entradas en npm audit al momento de la consulta. Se mantienen npm y el workflow Portal CI sin cambios; la rama ejecutará únicamente npm install, typecheck, lint y build del workflow existente. Verificar el resultado del nuevo run en [GitHub Actions de la rama](https://github.com/aj966126-bot/cesicake-portal-colaborador/actions?query=branch%3Afeature%2Fportal-base) después del commit; esta evidencia local no equivale a aprobación futura de CI.
+
+**Advertencias no bloqueantes:** el registro de npm marca ESLint 9.39.5 como deprecado/no soportado; no se introduce ESLint 10 porque eslint-config-next 15.5.31 declara soporte hasta ESLint 9. Revisar mantenimiento mayor y compatibilidad por separado. El aviso experimental EnvHttpProxyAgent de Node/entorno de prueba y el de rendimiento de cache webpack no impidieron comprobaciones. Cero vulnerabilidades conocidas en el audit no significa cero riesgo; mantener auditoría periódica y revisar el override. No quedan hallazgos npm de esta etapa pendientes al momento de la prueba. No se validaron RLS, Auth, CRUD persistente ni regresión visual integral, fuera de alcance; no se declara apto para producción. Las decisiones y defectos visuales descritos en la revisión anterior siguen pendientes.
+
+## Alcance de la revisión anterior (histórico)
 
 Repositorio aj966126-bot/cesicake-portal-colaborador, rama feature/portal-base. Base inspeccionada 8f5575f5719d9b4b70e6c179434fa2ecb83bbcb6 (padre 91162dca180788f622d58e8a29044ee9d543a646). Cambios previstos exclusivamente README/docs. No se modifica código, workflow, dependencias, datos, Supabase, Storage, Vercel, Gestión ni main. El portal sigue en modo demostración; no se declara apto para operar.
 
@@ -57,7 +99,7 @@ Verificación estática de los 12 Markdown: enlaces relativos, delimitadores de 
 
 ## Próximos pasos
 
-1. Revisar propuesta y confirmar decisiones de Dirección. Priorizar corrección de dependencias con commit separado y CI Node 22, lockfile y audit.
+1. Revisar propuesta y confirmar decisiones de Dirección. La actualización de dependencias y el lockfile se documentan en la etapa de seguridad de esta página; revisar CI del nuevo commit y mantener auditoría periódica.
 2. Autorizar un entorno de desarrollo aislado (local si procede, sin segunda suscripción automática); convertir diseño a migraciones y comandos solo entonces.
 3. Ejecutar plan de pruebas con perfiles sintéticos, revisión de seguridad/Storage y rollback. No declarar aptitud por CI.
 4. Integrar SSR, autorización y persistencia gradualmente según plan; revisar UX renderizada/móvil. Producción, despliegue y main continúan fuera de alcance.
