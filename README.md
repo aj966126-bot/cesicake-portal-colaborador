@@ -23,6 +23,7 @@ Portal institucional independiente para la gestión del personal de Cesi Cake.
 - Agenda de actividades internas (registros locales de demostración)
 
 ## Documentación técnica
+- [Contrato integral de autorización y plan de etapas — revisión 31/12/2026](docs/contrato-autorizacion-portal.md)
 - [Matriz de roles y permisos](docs/matriz-permisos.md)
 - [Decisiones de arquitectura](docs/decisiones-arquitectura.md)
 - [Modelo de autoridad y aprobaciones](docs/modelo-aprobaciones.md)

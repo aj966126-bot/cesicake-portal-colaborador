@@ -1,6 +1,6 @@
 # Propuesta de esquema de datos y autorización — Portal del Colaborador
 
-> Documento de diseño. No es una migración ejecutable y no autoriza cambios en Supabase.
+> Documento de diseño revisado 31/12/2026. No es una migración ejecutable y no autoriza cambios en Supabase. [Contrato integral](contrato-autorizacion-portal.md): los campos son propuesta anterior complementada por requisitos de revisión física, no lista final de DDL.
 
 ## 1. Objetivos y límites
 
@@ -36,7 +36,7 @@
 - `portal_access_status` (pending, enabled, suspended, revoked).
 - `created_at`, `created_by`, `updated_at`, `updated_by`.
 
-Un expediente puede existir sin cuenta de portal. Solo un perfil puede vincularse a un expediente y un expediente puede tener como máximo un perfil.
+Un expediente puede existir sin cuenta de portal. Solo un perfil puede vincularse a un expediente y un expediente puede tener como máximo un perfil. Para autorización se exige perfil elegible (no anónimo, activo, flags false), vínculo vigente, estado laboral aprobado elegible, enabled y al menos un rol portal vigente; no basta el vínculo. Preservar histórico de vinculación. La versión/identidad histórica del vínculo es requisito de revisión física H03 para impedir recuperación de facultades al revincular; no fijar aún tablas/columnas definitivas (D17/D21).
 
 **`portal_employee_history`**
 - `id`, `employee_id`, `event_type`, `title`, `description`, `effective_at`, `created_at`, `created_by`.
@@ -61,7 +61,7 @@ Estas tablas permiten construir el organigrama más adelante. La autoridad de ap
 
 **`portal_user_roles`**
 - `id`, `profile_id` FK, `role_code` (direction, management, administration, supervisor, collaborator), `valid_from`, `valid_until`, `granted_by`, `revoked_at`, `revoked_by`.
-- Una asignación vigente por perfil y rol. Los roles de `public.profiles` permanecen intactos.
+- Una asignación vigente por perfil y rol en vínculo actual; verificar vigencia y no revocación. Revisar generación de vínculo y combinación/incompatibilidades (D12/D17), no conceder por defecto. Los roles de `public.profiles` permanecen intactos.
 - Las personas que forman Dirección se incorporan mediante asignaciones explícitas a sus perfiles verificados; nunca por coincidencia de nombre o por asumir que `admin` equivale a Dirección.
 
 **`portal_permission_catalog`**
@@ -69,7 +69,7 @@ Estas tablas permiten construir el organigrama más adelante. La autoridad de ap
 
 **`portal_user_permissions`**
 - `id`, `profile_id`, `permission_code`, `scope_kind`, `scope_department_id`, `scope_employee_id`, `granted_by`, `granted_at`, `expires_at`, `revoked_at`, `revoked_by`, `reason`.
-- Concesiones individuales, explícitas, temporales cuando corresponda y auditables.
+- Concesiones funcionales, sensibles y de seguridad individuales, explícitas, temporales cuando corresponda y auditables; vínculo vigente, ámbito exacto y acto institucional aprobado para conceder/revocar. No heredar ni autoasignar. D12/D13.
 
 Permisos sensibles iniciales:
 - `portal.salaries.read`
@@ -83,41 +83,41 @@ No se otorgan automáticamente a ningún rol, incluida Dirección.
 
 **`portal_approval_types`**
 - `id`, `code` UNIQUE, `name`, `description`, `active`, auditoría.
-- Catálogo vacío o con ejemplos no operativos hasta que el negocio defina qué trámites requieren aprobación.
+- Catálogo sin tipos operativos hasta decisiones aprobadas del negocio; los ejemplos solo en fixtures aislados.
 
 **`portal_approval_rules`**
 - `id`, `approval_type_id`, `version`, `scope_kind` (all, department, employee; team diferido), `scope_department_id` nullable, `scope_employee_id` nullable.
 - `management_can_approve` boolean.
 - `direction_final_required` boolean.
 - `stage_config` versionado (modalidad, umbral, candidatos, rechazo, abstención, plazo, devolución), `active_from`, `active_until`, `active`, `created_by`; no hay umbral operativo por defecto.
-- La regla aplicable se copia como snapshot a la solicitud para que un cambio futuro no reescriba una aprobación pasada.
+- La regla aplicable se copia como snapshot a la solicitud para que un cambio futuro no reescriba una aprobación pasada. Requisito físico pendiente H09: evidencia de publicación/inmutabilidad, versión y correspondencia exacta entre modalidad, denominador, umbral, flags y pasos.
 
 **`portal_approval_delegations`**
 - `id`, `delegator_profile_id`, `delegate_profile_id`, `approval_type_id`, `scope_kind` (all, department, employee; team diferido), `scope_department_id` nullable, `scope_employee_id` nullable.
 - `valid_from`, `valid_until`, `granted_at`, `revoked_at`, `revoked_by`, `reason`.
 - Dirección puede conceder y revocar facultades específicas a Gerencia. No se infiere una delegación por el rol de gerente.
-- El sistema impide que una delegación amplíe la autoridad del delegante, y registra quién la concedió.
+- El sistema debe impedir que una delegación amplíe la autoridad del delegante, y registrar quién la concedió. Añadir contrato de evidencia, vigencia de vínculo de ambos y etapa/efecto permitido (previo o cierre; D08/D12); tipo y scope solos no bastan.
 
 **`portal_approval_requests`**
 - `id`, `request_number` UNIQUE, `approval_type_id`, `requested_by`, `employee_id` nullable, `department_id` nullable.
-- `payload` JSONB con datos de la solicitud no sensibles o con acceso restringido por tipo.
+- `payload` JSONB con datos no sensibles de campos permitidos y validados por tipo. Datos restringidos requieren diseño/proyección/categoría separados antes de habilitar; no raw SELECT del JSON.
 - `status` (draft, pending_management, pending_direction, approved, rejected, returned, cancelled).
 - `rule_id` FK, `rule_snapshot` JSONB, `previous_request_id`, `revision`, `submitted_at`, `resolved_at`, `created_at`, `updated_at`; regla nula solo antes del envío.
 - El solicitante no puede alterar una solicitud enviada; las correcciones se registran como nueva versión o nueva solicitud vinculada.
 
 **`portal_approval_steps`**
 - `id`, `request_id`, `step_number`, `authority_level` (management, direction), `assigned_to` nullable cuando el paso corresponda a un grupo autorizado.
-- `required_approvals`, `decision` (waiting, pending, approved, rejected, returned, cancelled), `resolved_at`; no existe `decided_by` único en una etapa colectiva.
+- `required_approvals`, `config_snapshot`, `deadline_at`, `decision` (waiting, pending, approved, rejected, returned, cancelled), `resolved_at`; no existe `decided_by` único en una etapa colectiva.
 - Restricción única por solicitud y número de paso. Las decisiones emitidas son inmutables; una corrección requiere evento posterior.
 
-**`portal_approval_step_assignees` (entidad técnica adicional propuesta):** `step_id`, `voter_profile_id`, `delegation_id` nullable. Congela candidatos distintos, FKs y denominador; no concede autoridad por sí misma.
+**`portal_approval_step_assignees` (entidad técnica adicional propuesta):** `step_id`, `voter_profile_id`, `delegation_id` nullable. Congela candidatos distintos, FKs, vínculo/fuente exacta de autoridad y denominador; no concede autoridad por sí misma. La representación de vínculo aún por diseñar. Si se conserva assigned_to, debe coincidir con único elector.
 
-**`portal_approval_step_votes`:** `id`, `step_id`, `voter_profile_id`, `decision`, `comment`, `voted_at`, `delegation_id` nullable. FK al elector de etapa; UNIQUE (step_id, voter_profile_id); append-only. El voto de abstención solo se acepta si el trámite aprobado lo permite.
+**`portal_approval_step_votes`:** `id`, `step_id`, `voter_profile_id`, `decision`, `comment`, `voted_at`, `delegation_id` nullable. FK al elector de etapa; UNIQUE (step_id, voter_profile_id); append-only. FK aislada a delegation_id no prueba que coincida con elector; contrato físico debe garantizar coincidencia exacta y vínculo, más revalidación transaccional viva. No voto de solicitante ni mediante delegado del solicitante. El voto de abstención solo se acepta si el trámite aprobado lo permite.
 
 Reglas de negocio:
-1. Dirección conserva la autoridad institucional superior: puede aprobar cualquier asunto y conceder, limitar o revocar delegaciones.
+1. Dirección conserva la autoridad institucional superior sobre asuntos configurados: solo electores habilitados por regla aprobada pueden votar. Concesión, límite y revocación de delegaciones requieren procedimiento institucional aprobado.
 2. Una delegación puede permitir que Gerencia cierre una decisión operativa dentro del tipo y alcance concedidos. Cuando la regla exija validación expresa de Dirección, la aprobación de Gerencia será un paso previo y la solicitud continuará a Dirección.
-3. Ninguna persona aprueba su propia solicitud.
+3. Ninguna persona aprueba/vota su propia solicitud, directa ni indirectamente mediante delegación. Conflictos adicionales D20; si no se pueden resolver, no enviar/votar.
 4. Solo los electores elegibles asignados de Dirección pueden votar en un paso reservado; la resolución depende de la regla congelada, no de un voto individual implícito.
 5. La delegación debe estar vigente al momento de la decisión y cubrir el tipo y alcance de la solicitud.
 6. No se permite que una delegación concedida a Gerencia sea subdelegada.
@@ -148,12 +148,12 @@ Los tipos de solicitud, topes monetarios, condiciones y procesos concretos queda
 
 Preferir funciones `SECURITY INVOKER`. Usar `SECURITY DEFINER` únicamente cuando sea estrictamente necesario (por ejemplo, para evitar recursión RLS o consultar una tabla interna), con propietario controlado, `search_path = ''`, nombres de objetos totalmente cualificados, comprobación interna de `auth.uid()` y EXECUTE revocado a `PUBLIC`/`anon`. Las funciones privilegiadas deben residir en un esquema no expuesto cuando sea posible; nunca crear una función `SECURITY DEFINER` en `public` sin justificar y revisar su superficie de llamada:
 
-- `portal_is_active_user()`: verifica sesión Auth, perfil activo, onboarding y expediente con acceso habilitado.
+- `portal_private.is_eligible_identity()` + `portal_private.is_active_user()` (contratos): identifican actor no anónimo, perfil/flags, vínculo, estado laboral elegible y enabled; gate añade asignación portal vigente de ese vínculo, sin recursión.
 - `portal_has_role(role_code)`: comprueba una asignación de rol vigente en tablas del portal.
-- `portal_has_permission(permission_code)`: comprueba concesión sensible vigente; aplica denegaciones/revocaciones.
-- `portal_can_read_employee(employee_id)`: aplica acceso propio, Dirección, Gerencia/Administración autorizadas y alcance de supervisión.
-- `portal_can_approve(request_id)`: valida paso pendiente, autoridad asignada, delegación vigente, tipo y alcance, y regla snapshot.
-- `portal_can_read_document(document_id)`: valida empleado, categoría y permiso sensible antes de entregar URL firmada.
+- `portal_private.has_permission(permission_code, resource_scope)`: comprueba gate, concesión funcional/sensible/seguridad vigente del vínculo y ámbito derivado del recurso; no autoriza por legacy.
+- `portal_can_read_employee(employee_id)`: exige gate vigente, permiso funcional explícito o política de acceso propio aprobada, ámbito y relación aplicable; ningún rol concede lectura automática.
+- `portal_can_approve(request_id)`: valida gate, paso pendiente, elector congelado y versión de vínculo, autoridad y delegación exacta vigente si aplica, tipo, alcance y regla congelada.
+- `portal_can_read_document(document_id)`: valida vínculo, permiso documental, ámbito, estado y categoría, más concesión sensible expresa cuando aplique; la modalidad de descarga/URL queda pendiente D15.
 
 Las funciones no confiarán en `user_metadata`, `app_metadata` enviado por el cliente, localStorage, IDs de empleado enviados sin comprobar ni el rol `manager`/ `admin` de Cesi Cake Gestión como autoridad institucional automática.
 
@@ -168,7 +168,7 @@ Las funciones no confiarán en `user_metadata`, `app_metadata` enviado por el cl
 - Dirección: autoridad y acceso institucional según asignación explícita de sus perfiles.
 - Solicitudes: el solicitante puede consultar las propias; cada aprobador ve las que puede resolver; Dirección consulta solo metadatos de solicitudes autorizadas según función y ámbito; el acceso a payload sensible exige permiso específico.
 - Pasos: lectura según solicitud y autoridad; escritura solo mediante función/endpoint que valide transición y actor.
-- Catálogos de reglas y delegaciones: escritura restringida a Dirección; lectura operativa solo de reglas necesarias.
+- Catálogos de reglas y delegaciones: escritura por comandos con evidencia de decisión institucional y permiso autorizado, no rol Dirección solo; lectura operativa solo proyección necesaria aprobada.
 - Auditoría: sin UPDATE/DELETE para usuarios de aplicación.
 - Storage: bucket privado; políticas de objetos alineadas con `portal_can_read_document`. No exponer rutas públicas ni usar URLs permanentes.
 - Evitar políticas recursivas. Las funciones helper deben tener propietario controlado, validar `auth.uid()` y no aceptar un perfil arbitrario como identidad del solicitante.
@@ -218,3 +218,8 @@ Las pruebas deben ejecutarse con usuarios de prueba y JWT de cada rol en un proy
 ## Aclaraciones de implementación
 
 En primera fase solo se proponen alcances `all`, `department`, `employee`; `team` requiere entidad/relación validada con el organigrama y permanece deshabilitado (no equiparar equipo con departamento). El ámbito de empleado y departamento se deriva de registros de BD; no confiar en valores del cliente. El expediente base contiene solo columnas no restringidas; salarios, evaluaciones estructuradas y PII adicional no se incluyen en la primera fase. Clasificar también metadatos e historial/documentos; la RLS de filas no oculta columnas. La [propuesta SQL](propuesta-migracion-portal.sql.md) establece restricciones físicas propuestas; los catálogos y decisiones pendientes son bloqueos, no valores productivos.
+
+
+## Requisitos de revisión física pendientes (sin DDL nuevo)
+
+Los 17 nombres de tabla del SQL ilustrativo se mantienen como inventario histórico, no declaración exhaustiva de restricciones futuras. H03/H04: diseñar identidad y trazabilidad del vínculo y referencias históricas compatibles con la baja de Auth compartida; incluir roles, permisos, delegaciones (ambos extremos), electores y auditoría. Una PK de elector debe impedir acceso con generación distinta, y el voto debe referenciar su fuente de autoridad exacta; validar la igualdad de delegation_id incluso NULL, no solo FK separada. H09/H10: validaciones transaccionales de regla y evidence de aprobación, único paso activo, contigüidad, assigned_to vs conjunto congelado, coherencia entre estado/etapa, revisión de solicitudes y beneficiario/actor, idempotencia/snapshot/voto/auditoría. H06/H11: scope derivado y congelado cuando corresponda; coordinar cambios, revocación y voto con orden de locks probado. H07/H12/H13: no SELECT de tablas completas ni firma de URL por vía alterna. Resolver la forma física y decisiones pendientes antes de crear DDL; no crear entidades ni ejecutar SQL en esta revisión.

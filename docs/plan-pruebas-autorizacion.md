@@ -1,6 +1,6 @@
 # Plan de pruebas de autorización y RLS — Portal del Colaborador
 
-> Plan de aceptación previo a migraciones. No contiene SQL ejecutable ni requiere acceso a producción. Las pruebas se implementarán después de aprobar el esquema y disponer de un entorno de desarrollo aislado.
+> Plan de aceptación revisado 31/12/2026, previo a migraciones. [Contrato integral](contrato-autorizacion-portal.md). No contiene SQL ejecutable ni requiere acceso a producción. Las pruebas se implementarán después de aprobar el esquema y disponer de un entorno de desarrollo aislado.
 
 ## 1. Objetivo
 
@@ -8,15 +8,15 @@ Demostrar que la autorización se aplica en PostgreSQL/servidor y no depende de 
 
 ## 2. Entorno de prueba requerido
 
-- Proyecto Supabase de desarrollo separado de producción, autorizado expresamente.
+- Entorno Supabase local o de desarrollo aislado de producción, autorizado expresamente (no contratar otro proyecto por defecto).
 - Perfiles y cuentas Auth sintéticos; nunca usar cuentas ni expedientes reales.
 - Fixtures reproducibles para Dirección, Gerencia, Administración, tres integrantes sintéticos de Dirección, dos supervisores, dos colaboradores, caja y producción. Incluir perfiles con roles legacy admin/manager sin concesión portal.
-- Al menos dos departamentos y dos equipos ficticios para comprobar límites de alcance.
+- Al menos dos departamentos ficticios para comprobar límites; relación de equipo únicamente como fixture si D16 se aprueba para esa fase. Antes, team debe denegarse; no equiparar con departamento.
 - JWT de cada identidad de prueba, emitidos por Auth; no falsificar claims de rol desde el cliente.
 - Datos de documentos ficticios y bucket privado de prueba.
 - Restablecimiento del entorno entre suites para que las pruebas sean repetibles.
 
-Si no existe un proyecto de desarrollo autorizado, las pruebas se limitan a revisión estática del SQL y no se ejecutan contra producción.
+Si no existe un entorno de desarrollo autorizado, limitar pruebas a revisión estática/documental y pruebas de aplicación aisladas con doble HTTP en loopback, no pruebas RLS reales ni producción. Puede utilizarse instancia Supabase local/desechable aprobada sin nueva suscripción.
 
 ## 3. Perfiles y fixtures
 
@@ -137,7 +137,7 @@ Cualquier fallo crítico bloquea el despliegue y requiere corregir el diseño o 
 
 ## 8. Estado
 
-Plan de pruebas documentado. No se han creado usuarios, fixtures, migraciones ni pruebas ejecutables. No se ha realizado ninguna operación en Supabase.
+Plan de pruebas documentado. No se han creado usuarios, fixtures, migraciones ni pruebas ejecutables. No se ha realizado ninguna operación en Supabase. El smoke existente de autenticación usa un doble HTTP, no una prueba de autorización/RLS implementada.
 
 ## 9. Casos adicionales de aceptación (no ejecutados)
 
@@ -163,3 +163,38 @@ Plan de pruebas documentado. No se han creado usuarios, fixtures, migraciones ni
 | A18 | Rollback en base desechable (con y sin fixtures), verificación de objetos ajenos | Orden inverso correcto; respaldo y restauración de datos; no toca Gestión ni schemas compartidos |
 
 Evidencia por prueba: ID, SHA, versión SQL, fixture (sin JWT), petición/operación sanitizada, filas antes/después, status, resultado y traza. Cero fallos críticos, cero operaciones indebidas y cero fugas son condición de aceptación. No ejecutar hasta disponer de autorización y entorno aislado.
+
+
+## 10. Matriz de aceptación ampliada de la revisión integral (propuesta, no ejecutada contra BD)
+
+Para cada caso, registrar fixture sintético, gate, permiso/categoría/scope y decisión D## utilizada, API/operación real, conteo/columnas/estado antes-después, resultado, auditoría redactada y no regresión del entorno compartido simulado. Una prueba positiva solo se ejecutará con la variante sintética explícitamente aprobada para ese ambiente; no convierte decisiones de negocio en defaults. Las denegaciones deben comprobar ausencia de filas/datos/efectos y no solo código HTTP. Cero fallos de denegación o integridad constituyen puerta de salida de la etapa aplicable.
+
+| ID | Positivo condicionado | Negativo obligatorio | Evidencia / bloqueo |
+|---|---|---|---|
+| N01 | Perfil propio, Auth no anónimo y flags exactos consulta mínima | JWT falso/vencido, perfil ausente/inactivo/null, onboarding/clave, Auth anónimo o error del proveedor | Gate falso sin permiso; D18/D17 |
+| N02 | Vínculo único, enabled y estado laboral elegible con rol vigente | Perfil válido sin expediente, pending/suspended/revoked, estado laboral desconocido/no elegible o expediente enabled sin rol | Cero acceso rutas/REST/RPC; D14/D01 |
+| N03 | Usuario con rol portal explícito y permiso scope correcto | Legacy admin/manager/collaborator/cashier/production sin rol portal o role válido sin permiso; metadata manipulada | Denegar incluso si login/perfil válidos |
+| N04 | Crear expediente pending y vincular perfil libre; activar como acto distinto | Dos vinculaciones concurrentes, acceso habilitado sin perfil y actor no autorizado | Un único vínculo; sin alta Auth; D01/D12/D14 |
+| N05 | Revocar/desvincular, historial intacto; nuevo vínculo pending con asignaciones nuevas aprobadas | Mismo perfil revinculado, reingreso/rehabilitación intenta recuperar roles/grants/delegación/voto/elector antiguos | Generación distinta; cero resurrección; D17/D21 |
+| N06 | Gestor de expediente autorizado solo campos base | Gestión de expediente intenta cambiar profile_id, estado de acceso, rol, permisos o sus propios campos protegidos | Denegar por comando/REST, auditar solo edición legítima |
+| N07 | Institucional autoriza concesión específica y operador autorizado la ejecuta | Self-grant, conceder permiso/rol superior, scope mayor, otorgar solo por poseer permiso o access.manage, doble alta concurrente | No mutación, no bootstrap de app; D12 |
+| N08 | Permiso válido en intervalo, scope aplicable; revocar/renovar con evento | Antes de vigencia, al expirar, revocado, vínculo distinto, scopes parciales mezclados, otra concesión válida no revocada confundida con revocación total | Una concesión completa; gate deniega si revoca acceso; D12 |
+| N09 | Supervisor directo vigente con permiso de lectura base | Supervisor de otro empleado/departamento, cadena indirecta, relación revocada, team sin D16, scope pasado por cliente | Cero fila ajena; no equiparar departamento/equipo |
+| N10 | Lectura de propio expediente con proyección permitida | UUID ajeno, selects embebidos, búsqueda/export/carnet con profile_id, flags de seguridad o campos restringidos | DTO mínimo; no acceso raw; D14 |
+| N11 | Cada permiso sensible separado y scope válido, también Dirección | Dirección/Gerencia/Admin con mero rol, documents.manage, propio sin permiso, categoría contraria, metadata/count/joins | Denegar cada categoría incl. auditoría y proyección; D13/D15/D19 |
+| N12 | Regla sintética completa, publicada por autoridad aprobada, versión única | JSON inválido, defaults ambiguos, falta evidencia, scope solapado, flags/etapas/umbral contradictorios | No activar/publicar/enviar; D02–D11/D12 |
+| N13 | Solicitud propia autorizada, envío congela alcance, regla, payload permitido y electores | Borrador visto por elector, manipular actor/ámbito/payload, elector solicitante, beneficiario/conflicto sin política, sin quórum suficiente | No envío/filtración; D07/D20 |
+| N14 | Gerencia asignada con delegación y límites exactos de tipo/etapa/efecto/scope | Sin delegación, otro tipo/etapa, autorización de visto bueno usada para cierre, delegante inactivo, intento de subdelegar o elegir delegación distinta | Voto denegado, etapa intacta; D08/D10/D12 |
+| N15 | Voto de elector congelado con mismo vínculo y fuente exacta | Nuevo rol tras envío, elector retirado, assigned_to distinto, otro delegation_id o NULL improcedente, actor solicitante/delegado por solicitante | Sin voto nuevo, N congelado; D02/D10/D20 |
+| N16 | Varios electores distintos según regla sintética individual/mayoría/unanimidad/umbral explícito | Dos votos de mismo actor concurrentes, saltar paso, cerrar dos veces, autoaprobación por timeout o silencio | Único voto, única transición, regla congelada; D02–D05 |
+| N17 | Modificar regla/roles después de envío no cambia snapshot ni denominador | Cambiar elector in situ, añadir reemplazo por rol nuevo, alterar regla/payload/voto anterior | Sin cambio histórico; si quórum imposible no resolver automáticamente; D05/D06/D10 |
+| N18 | Revocación y voto concurrentes en ambos órdenes, expiry tras espera, autorización de acceso revalidada | Voto/concesión después de revocación anterior, token anterior aún válido, actor comparte perfil que cambia fuera de portal sin coordinación | Sin nuevo efecto; voto previo histórico, política de cómputo D10; comprobar coordinación o bloquear; D17 |
+| N19 | Cancelación/devolución/revisión vinculada solo según variante aprobada, retries idempotentes | Cambiar estado directo, reutilizar idempotency key con argumentos distintos, reenviar conserva votos, editar decisión, resolver etapa sin actas | Un efecto, nuevas revisiones y trazas inmutables; D06/D09/D21 |
+| N20 | Voto/solicitud y auditoría exitosa misma transacción | Fallo de auditoría a mitad, error de constraint, intento de editar/borrar logs, actor/timestamp del cliente | Rollback íntegro, ningún éxito sin traza; intento denegado redactado fuera de transacción |
+| N21 | Elector lee solo proyección necesaria de solicitud enviada y etapa elegible | Elector lee borrador, payload confidencial, otros votos/metadata, etapa ajena o historia sin política aprobada | No permiso derivado a expediente; D13 |
+| N22 | Reserva/finalización de objeto privado, ruta exacta, metadata y descarga autorizada | Bucket ajeno, ruta conocida, overwrite, clase desconocida/quarantine/pending/revoked, permiso otro expediente, downgrading | Sin fuga/objeto indebido; políticas efectivas OR, D15 |
+| N23 | Validar modalidad aprobada TTL o descarga autenticada con revocación estricta | Crear signed URL vía Storage REST aunque proxy deniegue, URL previa tras revocación, caché o API alternativa | TTL residual documentado o ausencia de firma/bypass si estricta; D15 |
+| N24 | Permisos efectivos mínimos de tablas/columnas/RPC/helpers para actor habilitado | SELECT completo, INSERT/UPDATE/DELETE/TRUNCATE directo, EXECUTE anon/PUBLIC, función interna llamada directa, vistas owner-bypass, parámetros actor/scope, grants heredados | Revisar los 17 objetos y cualquier adicional; no grants de Gestión; D18 |
+| N25 | Ruta concreta de módulo después de persistencia y autorización aprobada; fallo de API muestra error | Layout/control cliente omitidos, Server Action/Route Handler invocado directo, manipular localStorage o DTO cacheado, rutas demo abiertas | Cero acceso/efectos; no fallback demo, datos no cache compartida; D19 |
+
+**Prueba de no regresión de baja Auth compartida:** N05/N18/N24 han de incluir eliminación/desvinculación en instancia desechable para comprobar si FK históricas impiden el flujo de otro sistema, antes de adoptar un contrato físico D17/D21. No realizarlo contra datos reales. **Estado:** N01–N25 son escenarios de aceptación futura; la revisión documental no los ejecuta. Solo constan pruebas estáticas y cualquier smoke de autenticación aislado documentado en [estado técnico](estado-tecnico-proyecto.md).

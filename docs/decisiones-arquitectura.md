@@ -19,13 +19,13 @@ Esta decisión no autoriza cambios sobre producción. La conexión, las tablas y
 - Supabase Auth seguirá siendo la autoridad de autenticación.
 - Por la decisión de la etapa de autenticación del 30/12/2026, el identificador de acceso es el correo electrónico de la cuenta Auth existente y su contraseña; el número de empleado permanece como identificador laboral, no credencial. Se sustituye la propuesta anterior de resolución de código a cuenta.
 - El inicio y cierre de sesión se ejecutan en servidor mediante SSR y la clave publicable. No se consulta un directorio anónimo ni se expone una clave privilegiada.
-- La autorización se validará en el servidor y mediante Row Level Security (RLS).
+- La autorización se validará en el servidor y mediante Row Level Security (RLS), por cada operación. El gate futuro requiere perfil elegible, expediente vigente con vínculo, estado laboral aprobado elegible, enabled y al menos un rol portal explícito vigente; no basta autenticación ni roles legacy. Ver [contrato integral de autorización](contrato-autorizacion-portal.md).
 - Las decisiones de acceso no dependerán de metadatos editables por el propio usuario.
-- La clave service role, si llegara a ser necesaria para una operación administrativa controlada, permanecerá exclusivamente en el servidor.
+- No usar service_role para CRUD, voto ni autorización ordinaria. Cualquier uso administrativo excepcional queda fuera de alcance, requiere aprobación aparte y nunca se expone al navegador.
 
-## Inspección de esquema existente (solo lectura)
+## Inspección histórica de esquema existente (solo lectura, no repetida en esta etapa)
 
-La revisión del proyecto Supabase actual confirmó que `public.profiles` ya existe y usa `id` como UUID vinculado a `auth.users.id`. Sus roles permitidos actuales son `admin`, `manager`, `collaborator`, `cashier` y `production`; también incluye `active`, `must_change_password` y `onboarding_required`. Existen las funciones `is_admin()` e `is_management()` y políticas RLS propias para `profiles`. El portal no debe cambiar estas columnas, restricciones, funciones ni políticas porque pertenecen a Cesi Cake Gestión.
+La revisión histórica del proyecto Supabase documentó que `public.profiles` ya existe y usa `id` como UUID vinculado a `auth.users.id`. Sus roles permitidos actuales son `admin`, `manager`, `collaborator`, `cashier` y `production`; también incluye `active`, `must_change_password` y `onboarding_required`. Existen las funciones `is_admin()` e `is_management()` y políticas RLS propias para `profiles`. El portal no debe cambiar estas columnas, restricciones, funciones ni políticas porque pertenecen a Cesi Cake Gestión.
 
 La tabla `employee_invitations` existe, pero no es un expediente laboral completo; no se reutilizará como directorio de personal. No se encontró una tabla de empleados que cubra los campos requeridos por el portal. Por tanto, el portal necesitará sus propias tablas `portal_`, con vínculo opcional/único a `profiles.id`.
 
@@ -53,15 +53,9 @@ Campos iniciales previstos:
 
 Los salarios, documentos contractuales y evaluaciones tendrán permisos diferenciados. No se mostrarán al colaborador por el simple hecho de tener una cuenta en el portal.
 
-## Orden de implementación
+## Orden de implementación revisado (31/12/2026)
 
-1. Completar la interfaz, tipos de datos y matriz de permisos del portal.
-2. Revisar el esquema real de `profiles` y las funciones de autorización existentes, en modo de solo lectura.
-3. Diseñar las tablas `portal_`, funciones de autorización y políticas RLS según la matriz de permisos.
-4. Revisar primero la [propuesta SQL documental](propuesta-migracion-portal.sql.md); crear migraciones ejecutables solo con autorización expresa y revisar pruebas negativas/positivas por rol.
-5. Probar las migraciones y RLS en un entorno seguro autorizado antes de producción.
-6. Implementar Auth por correo y contraseña en servidor (etapa actual, sin cambios de BD). El acceso operativo seguirá denegado hasta validar el vínculo, el estado laboral y la autorización con el esquema aprobado.
-7. Activar el registro y la administración de expedientes persistentes.
+La autenticación SSR por correo y contraseña ya está implementada en código y verificada en loopback; nunca se presume conexión real aprobada. La etapa actual es revisión documental, no rehace Auth ni modifica Supabase. El [plan P0–P8](contrato-autorizacion-portal.md) define entregas pequeñas con dependencias y criterios de aceptación: entorno aislado y contrato de perfil; vínculo, roles y concesiones; caso de uso de expediente con proyecciones; documentos/Storage; reglas/delegaciones; solicitudes/voto; módulos restantes. No desbloquear rutas demo hasta que su caso de uso esté autorizado, persistente y probado. Ninguna etapa autoriza crear migración o aplicar cambios sin autorización separada.
 
 ## Límites actuales
 
@@ -69,4 +63,4 @@ Hasta que se complete la conexión real, las pantallas operativas utilizan datos
 
 ## Precisiones de seguridad
 
-La inspección histórica de perfiles no equivale a aprobación de correspondencias. Los roles del portal se asignan explícitamente. Los permisos sensibles y su ámbito requieren concesión expresa, incluida Dirección; los cambios de autoridad, concesiones y activaciones son operaciones separadas. Ningún solicitante puede votar su propia solicitud, tampoco como delegado. Las cuentas anónimas de Auth, perfiles inactivos, onboarding/cambio de contraseña pendientes y accesos suspendidos o revocados quedan fuera. El significado exacto de los estados laborales se resolverá antes de habilitar acceso real. Usar [pendientes de decisión](pendientes-decision-negocio.md) como registro de acuerdos y [plan de integración](plan-integracion-supabase.md) para la transición.
+La inspección histórica de perfiles no equivale a aprobación de correspondencias. Los roles del portal se asignan explícitamente al vínculo vigente. Desvinculación/reingreso no debe recuperar facultades de vínculos anteriores y debe preservar expediente y atribución histórica; contrato físico y compatibilidad con baja de Auth compartida pendientes. Los permisos sensibles y su ámbito requieren concesión expresa, incluida Dirección; los cambios de autoridad, concesiones y activaciones son operaciones separadas. Ningún solicitante puede votar su propia solicitud, tampoco como delegado. Las cuentas anónimas de Auth, perfiles inactivos, onboarding/cambio de contraseña pendientes y accesos suspendidos o revocados quedan fuera. El significado exacto de los estados laborales se resolverá antes de habilitar acceso real. Usar [pendientes de decisión](pendientes-decision-negocio.md) como registro de acuerdos y [plan de integración](plan-integracion-supabase.md) para la transición.

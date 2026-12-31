@@ -8,12 +8,13 @@
 
 Esta definición describe niveles de autoridad, no el organigrama completo. No establece relaciones internas entre las tres integrantes de Dirección, ni puestos, departamentos o líneas de reporte adicionales. El organigrama se definirá posteriormente.
 
-## Cuatro conceptos que no deben mezclarse
+## Cinco conceptos que no deben mezclarse
 
-1. **Rol de acceso:** determina qué módulos y datos puede consultar o administrar una persona.
-2. **Relación organizacional:** determina a qué equipo o persona reporta un empleado.
-3. **Facultad de aprobación:** determina qué asuntos puede aprobar una persona, en qué etapa y dentro de qué alcance.
-4. **Confidencialidad:** permiso explícito y ámbito de lectura independiente de los tres anteriores.
+1. **Rol de acceso:** identifica una asignación funcional del portal, sin otorgar por sí mismo permisos sobre módulos ni datos.
+2. **Permiso funcional:** habilita una acción concreta dentro de un ámbito aprobado, sujeto al gate y demás condiciones.
+3. **Relación organizacional:** determina a qué equipo o persona reporta un empleado.
+4. **Facultad de aprobación:** determina qué asuntos puede aprobar una persona, en qué etapa y dentro de qué alcance.
+5. **Confidencialidad:** permiso explícito y ámbito de lectura independiente de los cuatro anteriores.
 
 Una persona puede tener permisos administrativos sin ser autoridad final. Del mismo modo, Gerencia puede aprobar ciertos asuntos sin recibir acceso automático a salarios, contratos o evaluaciones.
 
@@ -55,3 +56,34 @@ Las reglas y delegaciones se validarán en servidor y mediante RLS/funciones con
 ## Configuración y transición
 
 El modelo admite modalidad individual, mayoría, unanimidad o umbral explícito, rechazo, abstención, plazo/no respuesta, devolución, corrección y cancelación, pero ninguna se activa por defecto. Regla sin configuración aprobada, ambigua, sin electores suficientes o sin vigencia: no se envía. La resolución transaccional bloquea solicitud y etapa, revalida actor/autoridad, inserta voto único y aplica la regla congelada; no permite saltar etapas. Si caduca una delegación, se deniegan nuevos votos con ella; la validez de votos anteriores y respuesta ante quórum imposible quedan pendientes. Véanse [pendientes del negocio](pendientes-decision-negocio.md) y [SQL documental](propuesta-migracion-portal.sql.md).
+
+## Contrato técnico revisado (31/12/2026)
+
+Complementa el [contrato integral](contrato-autorizacion-portal.md) y la [matriz de pruebas](plan-pruebas-autorizacion.md). Las modalidades siguen pendientes D02–D11/D20; no existen trámites aprobados. Dirección conserva autoridad institucional final, no un permiso para que cualquier integrante apruebe individualmente. Cinco dimensiones distintas: rol portal de participación, permiso funcional, relación organizacional, autoridad por trámite y acceso confidencial. Administración es independiente de Dirección/Gerencia y no obtiene aprobación por función.
+
+| Entidad | Invariante al publicar/enviar/resolver |
+|---|---|
+| Tipo | Inactivo hasta aprobar quién solicita, alcance, datos y autoridad. |
+| Regla | Una versión aprobada inequívoca, etapa ordenada, modalidad/denominador/umbral, tratamiento de rechazo, abstención, plazo, no respuesta, devolución/cancelación y efecto final. La edición crea nueva versión; no altera una solicitud enviada. Una regla de Gerencia previa no puede producir cierre si se requiere Dirección. |
+| Delegación | Dirección concede según mecanismo institucional aprobado; actor real y evidencia, delegado Gerencia, vínculo de ambos, tipo, ámbito, vigencia, condición y etapa/efecto previo o final. No inferir decisión individual ni autoridad ilimitada. No subdelegar ni aceptar delegación interesada del solicitante. El elector identifica una fuente exacta, no elegir la más amplia o sustituirla al votar. |
+| Solicitud | Actor real, ámbito y beneficiario comprobados; borrador no visible a electores; al envío congelar regla, alcance, payload autorizado y revisión; no modificar después salvo nueva revisión vinculada conforme D06/D09. |
+| Paso | Número contiguo, autoridad, configuración y plazo congelados, único pendiente; assigned_to, si se conserva, debe coincidir con el único elector de la etapa. Estado derivado por transacción, no editable. |
+| Elector | Perfil/vínculo explícito, autoridad y delegación exacta si corresponde; distinto por etapa, lista/denominador congelados. Ninguna ampliación automática por nuevo rol o revinculación. |
+| Voto | Solo actor autenticado que coincide con elector y vínculo, autoridad/delegación actuales y fuente exacta; no voto de solicitante ni por delegación de solicitante. Único (paso, actor), append-only, comentario validado, timestamps BD. Efectos/votos previos tras revocación pendientes D10. |
+| Auditoría | Actor, etapa, regla/versión, resultado, motivo no sensible y hora; misma transacción que el cambio; no copiar contenido restringido ni secretos. Intentos fallidos canal separado. |
+
+### Transición propuesta (sin activar reglas)
+
+| Acción | Estado origen | Condición | Estado destino/efecto |
+|---|---|---|---|
+| Crear | Sin solicitud | Gate, permiso, tipo/ámbito permitido | draft |
+| Enviar | draft | Regla y electores completos y no ambiguos, conflictos comprobados; congelar configuración | pending_management o pending_direction según primer paso; restantes waiting |
+| Votar | Única etapa pending | Actor/elector, vínculo y autoridad viva, delegación exacta si aplica, plazo y decisión permitida, no autoaprobación | Se inserta voto; pending mientras regla aprobada no resuelva |
+| Completar etapa | pending | Resultado agregado conforme snapshot; ejecutar atómicamente | Etapa resuelta y siguiente pending o solicitud final approved/rejected según regla |
+| Devolver/cancelar | Estado permitido que se apruebe | Actor y regla D06/D09; nunca mutación directa | returned/cancelled; cerrar etapas abiertas coherentemente |
+| Corregir/reenvío | returned u otro estado aprobado | D06, nueva revisión y nuevo snapshot/votación según política | Nueva solicitud vinculada, historial previo inmutable |
+| Revocación o quórum imposible | pending | Denegar nuevos votos inválidos; no añadir/reemplazar elector ni variar denominador | Mantener sin resolver automáticamente hasta aplicar política aprobada D05/D10 |
+
+Las transiciones son contratos técnicos candidatos, no reglas de negocio decididas. En particular, no se presume que todo rechazo individual cierre una etapa ni que ausencia, empate o abstención sean aprobación. Reglas sintéticas en pruebas no autorizan trámites reales. Ante conflicto adicional (beneficiario, representante o delegante interesado) no enviar/votar hasta que la política D20 permita resolverlo. La prohibición de que el solicitante se autoapruebe es incondicional, incluyendo que lo haga indirectamente mediante delegado.
+
+El comando transaccional usa actor derivado de BD y bloqueos comunes con revocación/publicación, valida la vigencia tras esperas, inserta voto único y audit log; no enviar rule_snapshot, decisión agregada ni actor desde cliente. Lectura de solicitud/voto/expediente son permisos separados; ser elector no concede lectura de salarios ni documentos. D13 determina proyección de votos y acceso histórico; no exponer lecturas por defecto. Si una regla, delegación o fuente de autoridad es incompleta, no publicar, enviar o resolver. No se altera Auth compartida.
