@@ -17,8 +17,8 @@ Esta decisión no autoriza cambios sobre producción. La conexión, las tablas y
 ## Identidad y acceso
 
 - Supabase Auth seguirá siendo la autoridad de autenticación.
-- El número de empleado será el identificador que el colaborador escriba en la pantalla de acceso.
-- La resolución del número de empleado a la cuenta Auth ocurrirá exclusivamente en el servidor; nunca se expondrá el correo interno ni una clave privilegiada al navegador.
+- Por la decisión de la etapa de autenticación del 30/12/2026, el identificador de acceso es el correo electrónico de la cuenta Auth existente y su contraseña; el número de empleado permanece como identificador laboral, no credencial. Se sustituye la propuesta anterior de resolución de código a cuenta.
+- El inicio y cierre de sesión se ejecutan en servidor mediante SSR y la clave publicable. No se consulta un directorio anónimo ni se expone una clave privilegiada.
 - La autorización se validará en el servidor y mediante Row Level Security (RLS).
 - Las decisiones de acceso no dependerán de metadatos editables por el propio usuario.
 - La clave service role, si llegara a ser necesaria para una operación administrativa controlada, permanecerá exclusivamente en el servidor.
@@ -60,7 +60,7 @@ Los salarios, documentos contractuales y evaluaciones tendrán permisos diferenc
 3. Diseñar las tablas `portal_`, funciones de autorización y políticas RLS según la matriz de permisos.
 4. Revisar primero la [propuesta SQL documental](propuesta-migracion-portal.sql.md); crear migraciones ejecutables solo con autorización expresa y revisar pruebas negativas/positivas por rol.
 5. Probar las migraciones y RLS en un entorno seguro autorizado antes de producción.
-6. Implementar el acceso por número de empleado y contraseña con validación de vínculo y estado laboral.
+6. Implementar Auth por correo y contraseña en servidor (etapa actual, sin cambios de BD). El acceso operativo seguirá denegado hasta validar el vínculo, el estado laboral y la autorización con el esquema aprobado.
 7. Activar el registro y la administración de expedientes persistentes.
 
 ## Límites actuales

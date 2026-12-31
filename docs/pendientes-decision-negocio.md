@@ -20,7 +20,7 @@ Estado: todas las decisiones siguientes requieren validación de responsables de
 | D14 | Catálogos de tipo/estado laboral, estados que permiten login y campos personales editables por colaborador; normalización/numeración de códigos | Gerencia/Administración, Dirección valida | Expediente/Auth |
 | D15 | Tipos/clasificación documental, límites/tipos permitidos, antivirus, retención, borrado legal, revocación inmediata vs TTL y descarga | Dirección/Administración | Storage |
 | D16 | Organigrama y equipos/supervisión efectiva, nombres únicos de departamentos y puestos; diferenciar departamento de equipo | Dirección/Gerencia | Ámbito team/estructura |
-| D17 | Identificador de login por código de empleado, recuperación, desvinculación/baja y MFA si corresponde, impacto de Auth compartida | Dirección/Gerencia | Inicio de sesión |
+| D17 | Identificador decidido para esta etapa: correo y contraseña (30/12/2026); quedan recuperación, desvinculación/baja, MFA si corresponde e impacto de Auth compartida | Dirección/Gerencia | Inicio de sesión |
 | D18 | Entorno aislado (local Supabase u otro aprobado, sin suscripción adicional automática), responsables, respaldos, pruebas y autorización separada de producción | Dirección | Todo cambio de infraestructura |
 | D19 | Datos/catálogos de capacitaciones, comunicados, documentos institucionales, reconocimientos, actividades, salarios y evaluaciones estructuradas; audiencia y permisos | Dirección/Gerencia | Persistencia de módulos diferidos |
 | D20 | Conflictos de interés: solicitud en nombre de tercero, delegado/delegante interesado y beneficiario; el solicitante jamás vota | Dirección | Reglas de elegibilidad |

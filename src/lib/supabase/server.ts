@@ -1,17 +1,18 @@
+import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { getSupabaseConfig } from "./config";
+import { portalCookieOptions } from "./cookie-options";
 
 export async function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  if (!url || !key) {
-    throw new Error("Faltan las variables públicas de Supabase.");
-  }
+  const config = getSupabaseConfig();
+  if (!config) throw new Error("Configuración de autenticación no disponible.");
 
   const cookieStore = await cookies();
 
-  return createServerClient(url, key, {
+  return createServerClient(config.url, config.key, {
+    cookieOptions: portalCookieOptions,
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
     cookies: {
       getAll() {
         return cookieStore.getAll();

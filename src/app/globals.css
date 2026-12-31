@@ -487,3 +487,8 @@ a { color: inherit; text-decoration: none; }
   .activity-form-row { grid-template-columns:1fr; }
   .activity-event-top { align-items:flex-start; }
 }
+
+/* Mensajes accesibles del formulario de autenticación. */
+.login-message { color:var(--cesi); background:#f7e8ee; border-radius:10px; padding:12px; margin:4px 0; font-size:13px; line-height:1.5; }
+.login-form button:focus-visible { outline:3px solid var(--cake); outline-offset:3px; }
+.login-form .login-hint { color:#655760; font-size:12px; }

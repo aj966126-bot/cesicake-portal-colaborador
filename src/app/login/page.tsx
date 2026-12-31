@@ -1,6 +1,15 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getVerifiedIdentity } from "@/lib/auth/session";
+import { LoginForm } from "./login-form";
 
-export default function LoginPage() {
+export const dynamic = "force-dynamic";
+
+export default async function LoginPage({ searchParams }: Readonly<{ searchParams: Promise<{ motivo?: string }> }>) {
+  const identity = await getVerifiedIdentity();
+  if (identity.status === "authenticated") redirect("/acceso");
+
+  const { motivo } = await searchParams;
+
   return (
     <main className="login-screen">
       <section className="login-card">
@@ -16,15 +25,10 @@ export default function LoginPage() {
           <h1>Inicia sesión</h1>
           <p>Accede a tu espacio de trabajo en Cesi Cake.</p>
         </div>
-        <form className="login-form">
-          <label htmlFor="employee-code">Código de empleado</label>
-          <input id="employee-code" name="employeeCode" placeholder="Ej. CC-2027-001" autoComplete="username" required />
-          <label htmlFor="password">Contraseña</label>
-          <input id="password" name="password" type="password" placeholder="Introduce tu contraseña" autoComplete="current-password" required />
-          <button type="button" disabled>Ingresar</button>
-          <p className="login-hint">El acceso se habilitará cuando Gerencia registre tu expediente y active tu cuenta.</p>
-        </form>
-        <Link className="back-link" href="/">Volver al portal</Link>
+        {motivo === "sesion" && identity.status !== "unconfigured" && (
+          <p className="login-message" role="status">No hay una sesión válida. Inicia sesión nuevamente.</p>
+        )}
+        <LoginForm configured={identity.status !== "unconfigured"} />
       </section>
       <div className="login-footer">CESI CAKE · PORTAL DEL COLABORADOR</div>
     </main>

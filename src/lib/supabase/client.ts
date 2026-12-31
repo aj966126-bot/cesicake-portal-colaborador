@@ -1,12 +1,10 @@
 import { createBrowserClient } from "@supabase/ssr";
+import { getSupabaseConfig } from "./config";
 
+// Reservado para una futura integración de cliente; Auth actual es server-only.
 export function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const config = getSupabaseConfig();
+  if (!config) throw new Error("Configuración de autenticación no disponible.");
 
-  if (!url || !key) {
-    throw new Error("Faltan las variables públicas de Supabase.");
-  }
-
-  return createBrowserClient(url, key);
+  return createBrowserClient(config.url, config.key);
 }

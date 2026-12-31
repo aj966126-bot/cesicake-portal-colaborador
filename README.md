@@ -8,9 +8,9 @@ Portal institucional independiente para la gestión del personal de Cesi Cake.
 - Vercel
 
 ## Desarrollo local
-1. Instalar Node.js 20.9 o superior.
-2. Ejecutar `npm install`.
-3. Para demo, sin credenciales reales. Solo tras autorización, copiar `.env.example` a `.env.local` con variables del entorno aislado de pruebas (no producción).
+1. Instalar Node.js 22 (versión utilizada por CI).
+2. Ejecutar `npm ci` para instalar las versiones del lockfile.
+3. Solo tras autorización, copiar `.env.example` a `.env.local` con la URL y clave publicable (o anon heredada) del entorno aislado de pruebas (no producción). Sin configuración, el login informa el bloqueo. No introducir una clave privada.
 4. Ejecutar `npm run dev`.
 
 ## Módulos
@@ -41,6 +41,6 @@ El portal es independiente de Cesi Cake Gestión. La autenticación se vincular�
 El proyecto Supabase contratado por Cesi Cake se reutilizará, pero esta decisión no autoriza cambios en producción. No ejecutar migraciones ni cambios sobre producción sin autorización expresa. El diseño de tablas, funciones, políticas RLS y Storage debe probarse primero en un entorno de desarrollo autorizado.
 
 ## Estado
-La interfaz y los flujos de demostración se están construyendo por etapas. Las pantallas que utilizan localStorage no comparten información entre usuarios y no constituyen registros oficiales. La conexión de autenticación y el almacenamiento persistente compartido se incorporarán después de aprobar el diseño y el entorno correspondiente.
+La interfaz y los flujos de demostración se están construyendo por etapas. Las pantallas que utilizan localStorage no comparten información entre usuarios y no constituyen registros oficiales. La autenticación SSR por correo y contraseña está implementada; el almacenamiento persistente compartido se incorporará tras aprobar el diseño y el entorno correspondiente.
 
-Las rutas actuales no están protegidas, el login no autentica (botón deshabilitado) y no hay CRUD persistente ni RLS implementado. El repositorio está configurado públicamente según consulta GitHub; no añadir datos personales, expedientes, llaves o configuraciones privadas. La propuesta SQL es Markdown, no migración: no ejecutar hasta revisión y autorización separadas. No considerar aptitud operativa a partir de CI solamente.
+El login llama a Supabase Auth desde una Server Action y la sesión se valida en el servidor. Todas las rutas operativas quedan bloqueadas hasta contar con una autorización de portal verificable; `/acceso` muestra únicamente el estado y permite cerrar sesión. No existe CRUD persistente ni RLS del portal implementados. No se ha validado contra producción. El repositorio está configurado públicamente según consulta GitHub; no añadir datos personales, expedientes, llaves o configuraciones privadas. La propuesta SQL es Markdown, no migración: no ejecutar hasta revisión y autorización separadas. No considerar aptitud operativa a partir de CI solamente.
