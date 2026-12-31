@@ -47,7 +47,7 @@ No hay equivalencias automáticas entre roles legacy y roles portal. Los código
 | Auditoría (`portal.audit.read`, ámbito global no aprobado D13) | E/D13 | E/D13 | E/D13 | Sin concesión; D13 | Sin concesión; D13 |
 | Crear solicitud (`portal.requests.create`, tipo y alcance aprobados) | P/D07 | P/D07 | P/D07 | P/D07 | P/D07 |
 | Leer solicitud propia (permiso/política, no payload restringido) | Propio/P | Propio/P | Propio/P | Propio/P | Propio/P |
-| Leer solicitud ajena (`portal.requests.read`, ámbito y proyección; elector solo etapa elegible) | P/A | P/A | P según función | Directo/P | — |
+| Leer solicitud ajena (`portal.requests.read`, ámbito/relación; elector solo solicitud enviada/etapa elegible con autorización expresa de lectura D13) | P; proyección elector D13 | P; proyección elector D13 | P según función | P + relación directa | —; proyección elector solo si D13 autoriza |
 | Publicar tipos/reglas (`portal.approval_rules.manage` + aprobación institucional) | P/D02–D12 | — | — | — | — |
 | Conceder/limitar/revocar delegaciones (`portal.delegations.manage` + aprobación institucional) | P/D08/D12 | —; solo proyección propia aprobada | — | — | — |
 | Votar/resolver etapa | A (elector válido) | A (delegación vigente específica) | — por función | — por rol | — por rol |
@@ -113,3 +113,7 @@ El supervisor solo puede consultar información laboral no sensible de los emple
 ## Aplicación física y ámbitos
 
 La tabla anterior expresa capacidades objetivo; ninguna celda es una concesión productiva. La propuesta usa permisos funcionales explícitos para gestionar personal, estructura, acceso, reglas, delegaciones y concesiones. Conceder permisos de seguridad exige autorización institucional verificable, autoridad vigente, límites y control de escalamiento (D12); no concederse a sí mismo ni inferir facultad de otorgar por poseer permiso; administrar acceso no implica asignar Dirección. Los cuatro permisos sensibles requieren concesión válida y alcance del recurso; no se autoriza lectura de contratos propios ni evaluaciones propias por omisión. Salarios y evaluaciones estructuradas, PII adicional y módulos institucionales quedan bloqueados hasta disponer de modelo y permisos aprobados. Véase [contrato RLS](matriz-acceso-rls.md) y [SQL documental](propuesta-migracion-portal.sql.md).
+
+**Consolidación P0:** el [contrato principal, §2](contrato-autorizacion-portal.md#2-hallazgos-y-disposición) conserva los H01–H19 originales, REV-01–REV-14, AUTH-01–AUTH-23 y C01–C06. Los términos candidatos de este documento no autorizan ejecución, acceso ni DDL; ante ambigüedad rige la denegación hasta aprobación de la decisión D## aplicable.
+
+C01/C02: auditoría `all` no aprobada D13; propia exige permiso/política y relación, ajena ordinaria `portal.requests.read` y ámbito/relación; A (autoridad de aprobación) no otorga lectura, elector necesita autorización expresa D13 para proyección mínima y nunca borrador ajeno ni expediente sensible por votar. C05: la tabla indica capacidad candidata, no persona autorizada a ejecutar; aprobación institucional y acto técnico son distintos, la modalidad y ejecutores siguen en D12. C04/C06/C03: RLS en todas las tablas, flags y reglas explícitamente aprobados, sin aprobación automática por silencio mientras D05 pendiente.

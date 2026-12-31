@@ -23,7 +23,7 @@ Portal institucional independiente para la gestión del personal de Cesi Cake.
 - Agenda de actividades internas (registros locales de demostración)
 
 ## Documentación técnica
-- [Contrato integral de autorización y plan de etapas — revisión 31/12/2026](docs/contrato-autorizacion-portal.md)
+- [Contrato integral de autorización y trazabilidad H01–H19/AUTH-01–AUTH-23/C01–C06 — P0](docs/contrato-autorizacion-portal.md)
 - [Matriz de roles y permisos](docs/matriz-permisos.md)
 - [Decisiones de arquitectura](docs/decisiones-arquitectura.md)
 - [Modelo de autoridad y aprobaciones](docs/modelo-aprobaciones.md)
@@ -45,3 +45,6 @@ El proyecto Supabase contratado por Cesi Cake se reutilizará, pero esta decisi�
 La interfaz y los flujos de demostración se están construyendo por etapas. Las pantallas que utilizan localStorage no comparten información entre usuarios y no constituyen registros oficiales. La autenticación SSR por correo y contraseña está implementada; el almacenamiento persistente compartido se incorporará tras aprobar el diseño y el entorno correspondiente.
 
 El login llama a Supabase Auth desde una Server Action y la sesión se valida en el servidor. Todas las rutas operativas quedan bloqueadas hasta contar con una autorización de portal verificable; `/acceso` muestra únicamente el estado y permite cerrar sesión. No existe CRUD persistente ni RLS del portal implementados. No se ha validado contra producción. El repositorio está configurado públicamente según consulta GitHub; no añadir datos personales, expedientes, llaves o configuraciones privadas. La propuesta SQL es Markdown, no migración: no ejecutar hasta revisión y autorización separadas. No considerar aptitud operativa a partir de CI solamente.
+
+
+**P0 consolidada documentalmente, pendiente de revisión y autorización:** [contrato](docs/contrato-autorizacion-portal.md), [plan de pruebas](docs/plan-pruebas-autorizacion.md) y [decisiones pendientes](docs/pendientes-decision-negocio.md). Los 43 escenarios A/N son propuestas, no ejecuciones aprobadas; no iniciar P1 ni activar acceso por esta consolidación.

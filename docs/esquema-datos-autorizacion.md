@@ -36,7 +36,7 @@
 - `portal_access_status` (pending, enabled, suspended, revoked).
 - `created_at`, `created_by`, `updated_at`, `updated_by`.
 
-Un expediente puede existir sin cuenta de portal. Solo un perfil puede vincularse a un expediente y un expediente puede tener como máximo un perfil. Para autorización se exige perfil elegible (no anónimo, activo, flags false), vínculo vigente, estado laboral aprobado elegible, enabled y al menos un rol portal vigente; no basta el vínculo. Preservar histórico de vinculación. La versión/identidad histórica del vínculo es requisito de revisión física H03 para impedir recuperación de facultades al revincular; no fijar aún tablas/columnas definitivas (D17/D21).
+Un expediente puede existir sin cuenta de portal. Solo un perfil puede vincularse a un expediente y un expediente puede tener como máximo un perfil. Para autorización se exige perfil elegible (no anónimo, activo, flags false), vínculo vigente, estado laboral aprobado elegible, enabled y al menos un rol portal vigente; no basta el vínculo. Preservar histórico de vinculación. La versión/identidad histórica del vínculo es requisito de revisión física REV-03 para impedir recuperación de facultades al revincular; no fijar aún tablas/columnas definitivas (D17/D21).
 
 **`portal_employee_history`**
 - `id`, `employee_id`, `event_type`, `title`, `description`, `effective_at`, `created_at`, `created_by`.
@@ -88,9 +88,9 @@ No se otorgan automáticamente a ningún rol, incluida Dirección.
 **`portal_approval_rules`**
 - `id`, `approval_type_id`, `version`, `scope_kind` (all, department, employee; team diferido), `scope_department_id` nullable, `scope_employee_id` nullable.
 - `management_can_approve` boolean.
-- `direction_final_required` boolean.
+- `direction_final_required` boolean, candidato histórico: aprobación explícita y validación semántica con management_can_approve, etapa, modalidad, umbral, electores y delegación/efecto (C06, D02/D08/D12).
 - `stage_config` versionado (modalidad, umbral, candidatos, rechazo, abstención, plazo, devolución), `active_from`, `active_until`, `active`, `created_by`; no hay umbral operativo por defecto.
-- La regla aplicable se copia como snapshot a la solicitud para que un cambio futuro no reescriba una aprobación pasada. Requisito físico pendiente H09: evidencia de publicación/inmutabilidad, versión y correspondencia exacta entre modalidad, denominador, umbral, flags y pasos.
+- La regla aplicable se copia como snapshot a la solicitud para que un cambio futuro no reescriba una aprobación pasada. Requisito físico pendiente REV-09: evidencia de publicación/inmutabilidad, versión y correspondencia exacta entre modalidad, denominador, umbral, flags y pasos.
 
 **`portal_approval_delegations`**
 - `id`, `delegator_profile_id`, `delegate_profile_id`, `approval_type_id`, `scope_kind` (all, department, employee; team diferido), `scope_department_id` nullable, `scope_employee_id` nullable.
@@ -130,7 +130,7 @@ Los tipos de solicitud, topes monetarios, condiciones y procesos concretos queda
 **`portal_audit_log`**
 - `id`, `actor_profile_id`, `action`, `entity_type`, `entity_id`, `occurred_at`, `before_state`, `after_state`, `context`, `metadata` JSONB (proyecciones mínimas redactadas, no copias de datos sensibles).
 - Sin contraseñas, tokens, claves ni contenido de documentos.
-- Solo inserción desde funciones/operaciones controladas; lectura limitada a quienes tengan `portal.audit.read` explícito vigente, también Dirección.
+- Solo inserción desde funciones/operaciones controladas; lectura limitada a quienes tengan `portal.audit.read` explícito vigente y ámbito aprobado, también Dirección; `all` es alternativa física pendiente D13/C01, no concesión ni exigencia aprobada.
 
 ## 4. Relaciones principales
 
@@ -159,14 +159,14 @@ Las funciones no confiarán en `user_metadata`, `app_metadata` enviado por el cl
 
 ## 6. Estrategia RLS
 
-- Activar RLS en todas las tablas `portal_*` expuestas en el esquema `public`.
+- Activar RLS desde su creación en todas las tablas `portal_*`, en `public` y esquemas internos/no expuestos, en la misma transacción con grants cerrados por defecto (C04).
 - Política base: `TO authenticated` más condición explícita de autorización; nunca permitir acceso por el mero hecho de iniciar sesión.
 - Empleado: lectura de su expediente y datos propios autorizados.
 - Supervisor: lectura de empleados con asignación de supervisión vigente y solo de campos no sensibles.
 - Gerencia: acceso operativo de acuerdo con rol y permisos concedidos; las facultades de aprobación se verifican aparte.
 - Administración: gestión de expedientes y estructura conforme a matriz, sin acceso implícito a categorías sensibles.
 - Dirección: autoridad y acceso institucional según asignación explícita de sus perfiles.
-- Solicitudes: el solicitante puede consultar las propias; cada aprobador ve las que puede resolver; Dirección consulta solo metadatos de solicitudes autorizadas según función y ámbito; el acceso a payload sensible exige permiso específico.
+- Solicitudes (C02): propia solo con relación y permiso/política de lectura propia aprobada (borrador exclusivo); ajena ordinaria con `portal.requests.read` y ámbito/relación verificados; elector solo proyección mínima de solicitud enviada/etapa elegible con autorización expresa de lectura D13. No por votar ni por rol; historial/votos D13 y payload sensible requieren autorización separada.
 - Pasos: lectura según solicitud y autoridad; escritura solo mediante función/endpoint que valide transición y actor.
 - Catálogos de reglas y delegaciones: escritura por comandos con evidencia de decisión institucional y permiso autorizado, no rol Dirección solo; lectura operativa solo proyección necesaria aprobada.
 - Auditoría: sin UPDATE/DELETE para usuarios de aplicación.
@@ -222,4 +222,8 @@ En primera fase solo se proponen alcances `all`, `department`, `employee`; `team
 
 ## Requisitos de revisión física pendientes (sin DDL nuevo)
 
-Los 17 nombres de tabla del SQL ilustrativo se mantienen como inventario histórico, no declaración exhaustiva de restricciones futuras. H03/H04: diseñar identidad y trazabilidad del vínculo y referencias históricas compatibles con la baja de Auth compartida; incluir roles, permisos, delegaciones (ambos extremos), electores y auditoría. Una PK de elector debe impedir acceso con generación distinta, y el voto debe referenciar su fuente de autoridad exacta; validar la igualdad de delegation_id incluso NULL, no solo FK separada. H09/H10: validaciones transaccionales de regla y evidence de aprobación, único paso activo, contigüidad, assigned_to vs conjunto congelado, coherencia entre estado/etapa, revisión de solicitudes y beneficiario/actor, idempotencia/snapshot/voto/auditoría. H06/H11: scope derivado y congelado cuando corresponda; coordinar cambios, revocación y voto con orden de locks probado. H07/H12/H13: no SELECT de tablas completas ni firma de URL por vía alterna. Resolver la forma física y decisiones pendientes antes de crear DDL; no crear entidades ni ejecutar SQL en esta revisión.
+Los 17 nombres de tabla del SQL ilustrativo se mantienen como inventario histórico, no declaración exhaustiva de restricciones futuras. REV-03/REV-04: diseñar identidad y trazabilidad del vínculo y referencias históricas compatibles con la baja de Auth compartida; incluir roles, permisos, delegaciones (ambos extremos), electores y auditoría. Una PK de elector debe impedir acceso con generación distinta, y el voto debe referenciar su fuente de autoridad exacta; validar la igualdad de delegation_id incluso NULL, no solo FK separada. REV-09/REV-10: validaciones transaccionales de regla y evidence de aprobación, único paso activo, contigüidad, assigned_to vs conjunto congelado, coherencia entre estado/etapa, revisión de solicitudes y beneficiario/actor, idempotencia/snapshot/voto/auditoría. REV-06/REV-11: scope derivado y congelado cuando corresponda; coordinar cambios, revocación y voto con orden de locks probado. REV-07/REV-12/REV-13: no SELECT de tablas completas ni firma de URL por vía alterna. Resolver la forma física y decisiones pendientes antes de crear DDL; no crear entidades ni ejecutar SQL en esta revisión.
+
+**Consolidación P0:** el [contrato principal, §2](contrato-autorizacion-portal.md#2-hallazgos-y-disposición) conserva los H01–H19 originales, REV-01–REV-14, AUTH-01–AUTH-23 y C01–C06. Los términos candidatos de este documento no autorizan ejecución, acceso ni DDL; ante ambigüedad rige la denegación hasta aprobación de la decisión D## aplicable.
+
+C03: no aprobación automática por silencio, timeout o falta de quórum mientras D05 siga pendiente; cualquier cambio exige aprobación expresa, revisión y prueba. C05: evidencia institucional y mandato de ejecución técnica son requisitos separados; no se identifica ejecutor ni se decide incompatibilidad en P0. H02/H03/H05/H16: el contrato físico y el DTO deben reflejar vínculo y acceso autorizados sin confiar en TS/cliente o estado local; historial preservado y sesión única SSR a verificar antes de abrir rutas.

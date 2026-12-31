@@ -43,70 +43,70 @@ No crear usuarios reales ni asignar estos perfiles a personas por coincidencia d
 ## 4. Matriz de pruebas RLS
 
 ### Identidad y expediente
-- [ ] Usuario anónimo no puede leer, crear, modificar ni borrar filas privadas.
-- [ ] Auth válido sin expediente vinculado no puede entrar al portal.
-- [ ] Perfil inactivo, onboarding pendiente, acceso suspendido o revocado no puede leer datos privados.
-- [ ] Colaborador A lee solo campos autorizados de su expediente.
-- [ ] Colaborador A no puede leer expediente de B cambiando UUID, URL o parámetro.
-- [ ] Colaborador no puede modificar employee_code, profile_id, departamento, puesto, supervisor ni estado de acceso.
-- [ ] Supervisor A lee personal asignado vigente; no lee equipo B.
-- [ ] Al revocar una asignación de supervisión, el acceso termina sin borrar el historial.
-- [ ] Administración puede gestionar únicamente los campos operativos expresamente habilitados.
+- [ ] G01 — Usuario anónimo no puede leer, crear, modificar ni borrar filas privadas.
+- [ ] G02 — Auth válido sin expediente vinculado no puede entrar al portal.
+- [ ] G03 — Perfil inactivo, onboarding pendiente, acceso suspendido o revocado no puede leer datos privados.
+- [ ] G04 — Colaborador A lee solo campos autorizados de su expediente.
+- [ ] G05 — Colaborador A no puede leer expediente de B cambiando UUID, URL o parámetro.
+- [ ] G06 — Colaborador no puede modificar employee_code, profile_id, departamento, puesto, supervisor ni estado de acceso.
+- [ ] G07 — Supervisor A lee personal asignado vigente; no lee equipo B.
+- [ ] G08 — Al revocar una asignación de supervisión, el acceso termina sin borrar el historial.
+- [ ] G09 — Administración puede gestionar únicamente los campos operativos expresamente habilitados.
 
 ### Datos sensibles
-- [ ] Administración sin permiso no puede consultar salarios, contratos, evaluaciones ni auditoría.
-- [ ] Gerencia sin permiso sensible no puede consultar esos datos por el mero rol.
-- [ ] Con permiso explícito vigente, solo accede a la categoría autorizada.
-- [ ] Permiso vencido o revocado deja de autorizar.
-- [ ] Un permiso para salarios no concede acceso a contratos, evaluaciones ni auditoría.
-- [ ] Respuestas de API, vistas y endpoints no filtran columnas sensibles aunque la UI las oculte.
+- [ ] G10 — Administración sin permiso no puede consultar salarios, contratos, evaluaciones ni auditoría.
+- [ ] G11 — Gerencia sin permiso sensible no puede consultar esos datos por el mero rol.
+- [ ] G12 — Con permiso explícito vigente, solo accede a la categoría autorizada.
+- [ ] G13 — Permiso vencido o revocado deja de autorizar.
+- [ ] G14 — Un permiso para salarios no concede acceso a contratos, evaluaciones ni auditoría.
+- [ ] G15 — Respuestas de API, vistas y endpoints no filtran columnas sensibles aunque la UI las oculte.
 
 ### Dirección, Gerencia y delegaciones
-- [ ] Solo perfiles explícitamente asignados a Dirección pueden ejercer autoridad de Dirección.
-- [ ] Dirección puede consultar y administrar reglas/delegaciones según la política aprobada.
-- [ ] Gerencia sin delegación no puede cerrar una aprobación reservada.
-- [ ] Gerencia con delegación vigente puede resolver solo tipo, alcance y periodo autorizados.
-- [ ] Delegación expirada, revocada o todavía no vigente no autoriza.
-- [ ] Gerencia no puede subdelegar.
-- [ ] Caja y producción no reciben autoridad por su rol laboral.
-- [ ] Administración no obtiene facultad de aprobación por administrar expedientes.
-- [ ] Una persona no puede aprobar su propia solicitud.
-- [ ] Una delegación no puede exceder la autoridad ni el alcance de quien la concede.
+- [ ] G16 — Solo perfiles explícitamente asignados a Dirección pueden ejercer autoridad de Dirección.
+- [ ] G17 — Dirección puede consultar y administrar reglas/delegaciones según la política aprobada.
+- [ ] G18 — Gerencia sin delegación no puede cerrar una aprobación reservada.
+- [ ] G19 — Gerencia con delegación vigente puede resolver solo tipo, alcance y periodo autorizados.
+- [ ] G20 — Delegación expirada, revocada o todavía no vigente no autoriza.
+- [ ] G21 — Gerencia no puede subdelegar.
+- [ ] G22 — Caja y producción no reciben autoridad por su rol laboral.
+- [ ] G23 — Administración no obtiene facultad de aprobación por administrar expedientes.
+- [ ] G24 — Una persona no puede aprobar su propia solicitud.
+- [ ] G25 — Una delegación no puede exceder la autoridad ni el alcance de quien la concede.
 
 ### Aprobaciones grupales y concurrencia
-- [ ] Una etapa asignada a persona concreta solo admite el voto de esa persona.
-- [ ] Una etapa asignada a grupo solo admite perfiles elegibles de ese grupo.
-- [ ] No se admiten dos votos del mismo perfil en una misma etapa.
-- [ ] Dos miembros distintos de Dirección pueden emitir votos separados si la regla futura lo requiere.
-- [ ] El quórum no se alcanza contando votos duplicados, de personas no elegibles o nuevos votos con delegación revocada. La política sobre votos válidos anteriores a una revocación queda pendiente; probar la opción que se apruebe.
-- [ ] Dos decisiones concurrentes no pueden aprobar dos veces ni saltarse una etapa.
-- [ ] El rechazo, devolución y quorum siguen la regla versionada de la solicitud.
-- [ ] Una modificación posterior de la regla no cambia retroactivamente el snapshot de una solicitud enviada.
-- [ ] El solicitante no puede editar payload, tipo, alcance ni aprobadores después de enviar. El elector congelado no se modifica silenciosamente; cambios requieren nueva revisión/política aprobada.
+- [ ] G26 — Una etapa asignada a persona concreta solo admite el voto de esa persona.
+- [ ] G27 — Una etapa asignada a grupo solo admite perfiles elegibles de ese grupo.
+- [ ] G28 — No se admiten dos votos del mismo perfil en una misma etapa.
+- [ ] G29 — Dos miembros distintos de Dirección pueden emitir votos separados si la regla futura lo requiere.
+- [ ] G30 — El quórum no se alcanza contando votos duplicados, de personas no elegibles o nuevos votos con delegación revocada. La política sobre votos válidos anteriores a una revocación queda pendiente; probar la opción que se apruebe.
+- [ ] G31 — Dos decisiones concurrentes no pueden aprobar dos veces ni saltarse una etapa.
+- [ ] G32 — El rechazo, devolución y quorum siguen la regla versionada de la solicitud.
+- [ ] G33 — Una modificación posterior de la regla no cambia retroactivamente el snapshot de una solicitud enviada.
+- [ ] G34 — El solicitante no puede editar payload, tipo, alcance ni aprobadores después de enviar. El elector congelado no se modifica silenciosamente; cambios requieren nueva revisión/política aprobada.
 
 ### Storage y documentos
-- [ ] El bucket no permite lectura pública.
-- [ ] Un usuario sin autorización no puede descargar el objeto usando storage_path conocido.
-- [ ] La URL firmada expira y no se emite si falta autorización.
-- [ ] Un documento contractual exige el permiso sensible correspondiente además del acceso al expediente.
-- [ ] Un usuario no puede sobrescribir o eliminar documentos de otro empleado.
+- [ ] G35 — El bucket no permite lectura pública.
+- [ ] G36 — Un usuario sin autorización no puede descargar el objeto usando storage_path conocido.
+- [ ] G37 — La URL firmada expira y no se emite si falta autorización.
+- [ ] G38 — Un documento contractual exige el permiso sensible correspondiente además del acceso al expediente.
+- [ ] G39 — Un usuario no puede sobrescribir o eliminar documentos de otro empleado.
 
 ### Auditoría
-- [ ] El usuario de aplicación no puede actualizar ni borrar eventos de auditoría.
-- [ ] Cada decisión conserva actor, timestamp, etapa y resultado.
-- [ ] No se registran contraseñas, tokens, claves ni contenido documental.
-- [ ] La lectura de auditoría está limitada a las personas con autorización explícita.
+- [ ] G40 — El usuario de aplicación no puede actualizar ni borrar eventos de auditoría.
+- [ ] G41 — Cada decisión conserva actor, timestamp, etapa y resultado.
+- [ ] G42 — No se registran contraseñas, tokens, claves ni contenido documental.
+- [ ] G43 — La lectura de auditoría está limitada a las personas con autorización explícita.
 
 ## 5. Pruebas contra manipulación del cliente
 
 Ejecutar intentos directos por REST/RPC, no solo mediante la interfaz:
-- Sustituir profile_id, employee_id, requested_by, created_by, assigned_to o decided_by.
-- Cambiar localStorage y parámetros de URL.
-- Enviar campos extra no visibles en formularios.
-- Invocar RPC con IDs de otra persona.
-- Reutilizar URL firmada expirada.
-- Repetir una solicitud de aprobación o enviar votos simultáneos.
-- Usar un JWT de usuario revocado o perfil inactivo según las reglas de sesión definidas.
+- X01 — Sustituir profile_id, employee_id, requested_by, created_by, assigned_to o decided_by.
+- X02 — Cambiar localStorage y parámetros de URL.
+- X03 — Enviar campos extra no visibles en formularios.
+- X04 — Invocar RPC con IDs de otra persona.
+- X05 — Reutilizar URL firmada expirada.
+- X06 — Repetir una solicitud de aprobación o enviar votos simultáneos.
+- X07 — Usar un JWT de usuario revocado o perfil inactivo según las reglas de sesión definidas.
 
 Resultado esperado: el servidor o PostgreSQL rechaza la operación; la UI no es el mecanismo de seguridad.
 
@@ -198,3 +198,27 @@ Para cada caso, registrar fixture sintético, gate, permiso/categoría/scope y d
 | N25 | Ruta concreta de módulo después de persistencia y autorización aprobada; fallo de API muestra error | Layout/control cliente omitidos, Server Action/Route Handler invocado directo, manipular localStorage o DTO cacheado, rutas demo abiertas | Cero acceso/efectos; no fallback demo, datos no cache compartida; D19 |
 
 **Prueba de no regresión de baja Auth compartida:** N05/N18/N24 han de incluir eliminación/desvinculación en instancia desechable para comprobar si FK históricas impiden el flujo de otro sistema, antes de adoptar un contrato físico D17/D21. No realizarlo contra datos reales. **Estado:** N01–N25 son escenarios de aceptación futura; la revisión documental no los ejecuta. Solo constan pruebas estáticas y cualquier smoke de autenticación aislado documentado en [estado técnico](estado-tecnico-proyecto.md).
+
+## 11. Inventario, trazabilidad y límites P0
+
+- Se conservan **18 escenarios A01–A18 + 25 escenarios N01–N25 = 43 escenarios identificados**. No son 43 pruebas atómicas independientes; cada fila puede contener positivos condicionados y varios negativos.
+- Se identifican por separado **43 comprobaciones generales G01–G43** de §4 (texto conservado) y **7 vectores de manipulación X01–X07** de §5. Los 8 criterios de salida de §7 son condiciones de aceptación, no escenarios ejecutados. Las identidades de fixture y la tabla de casos resumidos de la matriz RLS tampoco se cuentan como pruebas adicionales.
+- Los conjuntos A/N/G/X se solapan (p. ej., A01/N01–N03/G01–G03/X07, A06/N16/G28–G31/X06, A11/N22/G35–G39/X05). No sumar 43+43+7 como pruebas únicas; la deduplicación atómica y número de ejecuciones se determinarán al diseñar el harness autorizado.
+- La [matriz de cobertura AUTH-01–AUTH-23 y H01–H19](contrato-autorizacion-portal.md#23-requisitos-estables-de-autorización-y-trazabilidad-a-pruebas) es canónica. Cada asociación es cobertura prevista, no evidencia de ejecución. Registrar después SHA, ID, variante D## aprobada, ambiente, resultado y prueba de ausencia de cambios/fugas.
+- **Ejecutadas en esta consolidación P0: 0 pruebas A/N/G/X de autorización/RLS, 0 operaciones de BD/Storage y 0 pruebas de aplicación.** Solo validación de coherencia, identificadores, enlaces y alcance Markdown. El smoke histórico SSR con doble HTTP/SDK en loopback, builds, typecheck, lint y CI están en [estado técnico](estado-tecnico-proyecto.md); no son pruebas de RLS ni contra Supabase real. No trasladar un resultado histórico a estos escenarios ni marcar casillas.
+
+### Extensiones exigidas a escenarios existentes (sin generar nuevos IDs de aceptación)
+
+| Escenario | Extensión / criterio futuro | Relación |
+|---|---|---|
+| A01/N02/N25 | Verificar DTO/contrato de estado de acceso autorizado (`portalAccessStatus`) y gate servidor; tipos cliente no autorizan. | H03, AUTH-03/18/20 |
+| A02/A16/N25 | Dos identidades y vínculos, estado local de una no se utiliza en otra; error de API no recupera demo ni importa datos locales; historial real no se sobrescribe. | H04/H05/H14/H15, AUTH-21 |
+| A10/A16/N01/N18/N25 | Coherencia cookie SSR/cliente navegador, que no genere acceso paralelo; JWT vencido/revocado y request directo denegados, sin datos cacheados. | H16, AUTH-01/02/18 |
+| A04/N11/N24/G43 | `all` no autorizado no concede auditoría, incluso con código sensible y rol; comprobar alcance aprobado y proyección. | C01 |
+| A07/N13/N21 | Tres vías de lectura separadas: propia aprobada, ajena requests.read y scope, elector proyección explícita de enviada/etapa elegible. Sin autorización de lectura denegar aun con facultad de votar; no borradores, expediente o votos ajenos. | C02 |
+| A05/A15/N16/N17 | Silencio, plazo vencido, abstención, empate o quórum imposible no producen aprobación automática mientras D05 no esté resuelta; conservar histórico. | C03 |
+| A17/A18/N24/G01 | Inspectar todas las tablas portal incluidas internas/no expuestas desde creación y transacción de grants cerrados; sin acceso directo no autorizado. | C04 |
+| A03/A13/N07/N12/N20 | Separar aprobación institucional y ejecución técnica; faltar mandato/evidencia, actor no autorizado o self-grant deniega. | C05 |
+| A05/A08/A15/N12/N14/N16 | Flag `direction_final_required` ausente/default, conflicto con `management_can_approve`, etapa/modalidad/electores/umbral o efecto delegado: no publicar/enviar; no cierre si Dirección final exigida. Positivo condicionado D02/D08/D12. | C06 |
+
+P1, ejecución de fixtures, SQL y acceso a infraestructura requieren autorización separada; ningún escenario se activa en esta consolidación.

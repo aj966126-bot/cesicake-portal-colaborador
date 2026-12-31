@@ -29,7 +29,7 @@
 - created_at timestamptz NOT NULL; created_by uuid FK public.profiles(id).
 - updated_at timestamptz; updated_by uuid FK public.profiles(id).
 - Índices: employee_code UNIQUE; profile_id UNIQUE (admite múltiples NULL en PostgreSQL); department_id; position_id; supervisor_employee_id; employment_status.
-- Reglas: una cuenta Auth como máximo por expediente y viceversa en vínculo actual; no habilitar por creación. Estado laboral elegible D14, perfil elegible, acceso enabled y rol portal vigente de vínculo actual. La identidad/versión histórica del vínculo está pendiente de diseño físico H03/D17/D21.
+- Reglas: una cuenta Auth como máximo por expediente y viceversa en vínculo actual; no habilitar por creación. Estado laboral elegible D14, perfil elegible, acceso enabled y rol portal vigente de vínculo actual. La identidad/versión histórica del vínculo está pendiente de diseño físico REV-03/D17/D21.
 
 ### portal_employee_history
 - id uuid PK; employee_id uuid NOT NULL FK portal_employees(id).
@@ -87,7 +87,7 @@
 - id uuid PK; profile_id uuid NOT NULL FK public.profiles(id).
 - permission_code text NOT NULL FK portal_permission_catalog(permission_code).
 - granted_by uuid NOT NULL FK public.profiles(id); granted_at timestamptz NOT NULL.
-- expires_at timestamptz nullable; revoked_at timestamptz nullable; revoked_by uuid nullable FK public.profiles(id); reason text nullable. scope_kind (all, department, employee), scope_department_id, scope_employee_id; ámbito coherente por CHECK/FK. Auditoría requiere ámbito all.
+- expires_at timestamptz nullable; revoked_at timestamptz nullable; revoked_by uuid nullable FK public.profiles(id); reason text nullable. scope_kind (all, department, employee), scope_department_id, scope_employee_id; ámbito coherente por CHECK/FK. Auditoría: `all` es únicamente una alternativa física histórica pendiente D13/C01; no es requisito de negocio aprobado ni concesión por defecto.
 - Índices (profile_id, permission_code), expires_at.
 - Reglas: concesiones funcionales, sensibles y de seguridad deliberadas para vínculo vigente, nunca implícitas por rol. Actor/evidencia D12, código, ámbito exacto, vigencia y motivo; sin autoasignación. Audit.read con scope all es propuesta física no aprobada D13.
 
@@ -103,7 +103,7 @@
 - version integer NOT NULL; scope_kind text NOT NULL: all, department, employee; team pendiente de una relación organizacional aprobada.
 - scope_department_id uuid nullable FK portal_departments(id); scope_employee_id uuid nullable FK portal_employees(id).
 - management_can_approve boolean NOT NULL DEFAULT false.
-- direction_final_required boolean NOT NULL DEFAULT true.
+- direction_final_required boolean NOT NULL DEFAULT true (fragmento histórico; C06: valor y coherencia con management_can_approve, etapas, modalidad, elector y efecto de delegación requieren aprobación explícita D02/D08/D12; no aplicar default operativo).
 - stage_config jsonb NOT NULL: etapas ordenadas, modalidad/umbral, rechazo, abstención, vencimiento y devolución; esquema validado al publicar, sin defaults operativos.
 - active_from timestamptz NOT NULL; active_until timestamptz nullable; active boolean NOT NULL DEFAULT false.
 - created_at timestamptz NOT NULL; created_by uuid NOT NULL FK public.profiles(id).
@@ -188,11 +188,15 @@ La [especificación SQL](propuesta-migracion-portal.sql.md) detalla PK/FK, const
 
 | Revisión | Campos/relaciones que requieren especificación adicional | Evidencia de aceptación |
 |---|---|---|
-| H03/H04 | Versión de vínculo vigente e histórico preservado: portal_employees.profile_id, roles/concesiones, delegaciones/electores; FK histórica de perfil vs baja Auth compartida (D17/D21) | No resucitan permisos/votos al desvincular/revincular; se conserva expediente y trazas; no se impide ni altera baja de Gestión sin acuerdo. |
-| H05/H06 | Referencia verificable de aprobación para altas, acceso, roles, grants y delegaciones; scope exacto de cada capacidad (D12/D13/D16) | Sin autoasignación, grants indirectos o scope más amplio; actor/fecha/evidencia, sin campos del cliente como fuente. |
-| H07/H08 | Proyecciones base por columna, documento/metadata, JSON de request/auditoría y texto libre; campos personales, confidencialidad y visibilidad voto D13/D14/D15/D19 | Ningún acceso raw ni fuga por join, búsqueda, count, export, error o firma alternativa. |
-| H09/H10 | Regla publicada aprobada e inmutable, versión/scope/etapa/efecto exacto de delegación, elector/voto con fuente exacta, assigned_to coherente, conjunto/umbral congelado, sujeto/beneficiario D20 y revisión no editable | Ninguna regla ambigua/incompleta operativa, ningún salto/duplicado/delegación distinta/autoaprobación. PK/FK y comandos verificados. |
-| H11 | Orden común de locks, vigencia comprobada después de espera, idempotencia ligada a actor/vínculo/operación, auditoría integral; cambios externos de perfil verificables | Carreras reproducidas en entorno desechable, un resultado válido y sin efecto parcial; bloqueo cuando falta política de cómputo de voto revocado. |
-| H12/H13 | Grants/EXECUTE/proyecciones y políticas efectivas en todas las tablas y Storage; clase y estado exactos de documento, TTL/descarga autenticada D15 | Denegaciones por API directa, sin bypass por otro permiso/grant/política, sin cambios compartidos. |
+| REV-03/REV-04 | Versión de vínculo vigente e histórico preservado: portal_employees.profile_id, roles/concesiones, delegaciones/electores; FK histórica de perfil vs baja Auth compartida (D17/D21) | No resucitan permisos/votos al desvincular/revincular; se conserva expediente y trazas; no se impide ni altera baja de Gestión sin acuerdo. |
+| REV-05/REV-06 | Referencia verificable de aprobación para altas, acceso, roles, grants y delegaciones; scope exacto de cada capacidad (D12/D13/D16) | Sin autoasignación, grants indirectos o scope más amplio; actor/fecha/evidencia, sin campos del cliente como fuente. |
+| REV-07/REV-08 | Proyecciones base por columna, documento/metadata, JSON de request/auditoría y texto libre; campos personales, confidencialidad y visibilidad voto D13/D14/D15/D19 | Ningún acceso raw ni fuga por join, búsqueda, count, export, error o firma alternativa. |
+| REV-09/REV-10 | Regla publicada aprobada e inmutable, versión/scope/etapa/efecto exacto de delegación, elector/voto con fuente exacta, assigned_to coherente, conjunto/umbral congelado, sujeto/beneficiario D20 y revisión no editable | Ninguna regla ambigua/incompleta operativa, ningún salto/duplicado/delegación distinta/autoaprobación. PK/FK y comandos verificados. |
+| REV-11 | Orden común de locks, vigencia comprobada después de espera, idempotencia ligada a actor/vínculo/operación, auditoría integral; cambios externos de perfil verificables | Carreras reproducidas en entorno desechable, un resultado válido y sin efecto parcial; bloqueo cuando falta política de cómputo de voto revocado. |
+| REV-12/REV-13 | Grants/EXECUTE/proyecciones y políticas efectivas en todas las tablas y Storage; clase y estado exactos de documento, TTL/descarga autenticada D15 | Denegaciones por API directa, sin bypass por otro permiso/grant/política, sin cambios compartidos. |
 
 Esta tabla no aporta nuevas entidades, catálogos ni DDL ejecutable. La representación física final y su compatibilidad requieren otra autorización y pruebas; falta de una restricción comprobada implica no abrir el recurso. Los períodos [inicio, fin) se evalúan en el punto de decisión después de bloqueos. Para documentos revocados, no prometer que una URL firmada previa expira inmediatamente.
+
+**Consolidación P0:** el [contrato principal, §2](contrato-autorizacion-portal.md#2-hallazgos-y-disposición) conserva los H01–H19 originales, REV-01–REV-14, AUTH-01–AUTH-23 y C01–C06. Los términos candidatos de este documento no autorizan ejecución, acceso ni DDL; ante ambigüedad rige la denegación hasta aprobación de la decisión D## aplicable.
+
+C02: distinguir lectura propia autorizada (borrador reservado), ajena ordinaria con `portal.requests.read` + ámbito/relación, y proyección mínima de elector enviado/etapa elegible solo con autorización expresa de lectura D13; nunca se deriva del voto. C04: RLS y denegación por defecto en toda tabla portal, incluso interna. C05: distinguir decisión aprobada y acto técnico autorizado; `created_by`/`granted_by` no prueban por sí solos una decisión institucional. H03: el DTO operativo futuro debe incluir estado de acceso autorizado (`portalAccessStatus`) sin usar TS como control de seguridad. H05: preservar historial append-only en cada caso de uso y no trasladar datos demo ni recuperar acceso por nuevo vínculo.
